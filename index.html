@@ -30,13 +30,6 @@
 </head>
 <body class="bg-darkBg text-zinc-100 min-h-screen font-sans selection:bg-accentGreen selection:text-black">
 
-    <!-- CONFIGURAÇÃO DA CHAVE PIX DA LOJA -->
-    <script>
-        const CHAVE_PIX_RECEBEDOR = "seu-email-ou-chave-pix@aqui.com"; // Troque pela sua chave PIX real
-        const NOME_TITULAR_PIX = "Leonardo dos Reis Sena";
-        const CIDADE_TITULAR = "Itaquaquecetuba";
-    </script>
-
     <!-- HEADER -->
     <header class="sticky top-0 z-40 bg-darkBg/90 backdrop-blur border-b border-zinc-800">
         <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
@@ -212,4 +205,448 @@
     </div>
 
     <!-- MODAL PAINEL ADMIN -->
-    <div id="modal-admin-painel" class="
+    <div id="modal-admin-painel" class="fixed inset-0 z-50 bg-black/90 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-zinc-900 border border-zinc-800 rounded-3xl max-w-4xl w-full p-6 md:p-8 space-y-6 relative shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-zinc-800 pb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-accentGreen/10 border border-accentGreen/30 rounded-xl flex items-center justify-center text-accentGreen">
+                        <i data-lucide="shield-check" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-black text-white">Painel de Controle Q666</h3>
+                        <p class="text-xs text-zinc-400">Clientes aguardando você enviar a chave Copia e Cola / QR Code</p>
+                    </div>
+                </div>
+                <button onclick="fecharPainelAdmin()" class="px-4 py-2 bg-zinc-800 hover:bg-zinc-700 text-white rounded-xl text-xs font-bold transition">Sair do Painel</button>
+            </div>
+
+            <div class="space-y-4">
+                <div class="flex items-center justify-between">
+                    <h4 class="text-sm font-bold text-zinc-300">Fila de Pedidos Real-Time (<span id="contador-fila">0</span>)</h4>
+                    <button onclick="limparFilaAdmin()" class="text-xs text-red-400 hover:text-red-300 underline">Limpar Fila</button>
+                </div>
+                <div id="lista-fila-admin" class="space-y-3">
+                    <!-- Gerado via JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRIPT DA LOJA -->
+    <script>
+        const produtos = [
+            { id: 1, nome: "Pacote Iniciante", robux: 200, preco: 10.00, icone: "sparkles", destaque: false },
+            { id: 2, nome: "Pacote Básico", robux: 630, preco: 30.00, icone: "gift", destaque: false },
+            { id: 3, nome: "Pacote Popular", robux: 1050, preco: 50.00, icone: "zap", destaque: true },
+            { id: 4, nome: "Pacote Avançado", robux: 2100, preco: 100.00, icone: "shield", destaque: false },
+            { id: 5, nome: "Pacote Master", robux: 10500, preco: 500.00, icone: "crown", destaque: false, especialCupom: "COFRE500" },
+            { id: 6, nome: "Pacote Pro", robux: 21000, preco: 1000.00, icone: "award", destaque: false },
+            { id: 7, nome: "Pacote Elite", robux: 105000, preco: 5000.00, icone: "gem", destaque: false },
+            { id: 8, nome: "Pacote Lendário", robux: 210000, preco: 10000.00, icone: "flame", destaque: false },
+            { id: 9, nome: "Pacote Supremo", robux: 1250000, preco: 50000.00, icone: "star", destaque: false }
+        ];
+
+        let carrinho = [];
+        let cupomAplicado = null;
+        let tentativaAtual = 1;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderizarCatalogo();
+            atualizarContadorCarrinho();
+            lucide.createIcons();
+        });
+
+        function renderizarCatalogo() {
+            const grid = document.getElementById('grid-produtos');
+            grid.innerHTML = produtos.map(p => `
+                <div class="bg-cardBg border ${p.destaque ? 'border-accentGreen/50 shadow-lg shadow-accentGreen/10' : 'border-zinc-800'} rounded-3xl p-6 flex flex-col justify-between relative group hover:border-zinc-700 transition">
+                    ${p.destaque ? '<span class="absolute -top-3 right-6 bg-accentGreen text-black font-black text-[10px] px-3 py-1 rounded-full uppercase tracking-wider">Mais Vendido</span>' : ''}
+                    ${p.especialCupom ? '<span class="absolute -top-3 right-6 bg-accentGold text-black font-black text-[10px] px-3 py-1 rounded-full uppercase tracking-wider">Cupom Cofre Valioso</span>' : ''}
+                    
+                    <div class="space-y-4">
+                        <div class="w-12 h-12 rounded-2xl bg-zinc-900 border border-zinc-800 flex items-center justify-center text-accentGreen group-hover:scale-110 transition">
+                            <i data-lucide="${p.icone}" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-lg text-white">${p.nome}</h4>
+                            <div class="flex items-baseline gap-2 mt-1">
+                                <span class="text-2xl font-black text-accentGreen">${p.robux.toLocaleString()}</span>
+                                <span class="text-xs text-zinc-400 font-mono">Robux</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-6 border-t border-zinc-800/80 mt-6 flex items-center justify-between">
+                        <div>
+                            <span class="text-[10px] text-zinc-500 uppercase tracking-wider block">Valor</span>
+                            <span class="text-lg font-black text-white">R$ ${p.preco.toFixed(2).replace('.', ',')}</span>
+                        </div>
+                        <button onclick="adicionarAoCarrinho(${p.id})" class="px-4 py-2.5 bg-zinc-800 hover:bg-accentGreen hover:text-black text-white font-bold text-xs rounded-xl transition flex items-center gap-1.5">
+                            <i data-lucide="shopping-cart" class="w-4 h-4"></i> Comprar
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function adicionarAoCarrinho(id) {
+            const produto = produtos.find(p => p.id === id);
+            carrinho = [produto];
+            atualizarContadorCarrinho();
+            abrirCarrinho();
+        }
+
+        function atualizarContadorCarrinho() {
+            document.getElementById('cart-count').innerText = carrinho.length;
+        }
+
+        // MINIGAME DO COFRE (3 TENTATIVAS)
+        function abrirMinigame() {
+            tentativaAtual = 1;
+            document.getElementById('num-tentativa').innerText = tentativaAtual;
+            document.getElementById('msg-minigame').innerText = '';
+            document.getElementById('display-digitos').innerHTML = `
+                <span class="w-12 h-14 bg-zinc-900 border border-zinc-700 rounded-xl flex items-center justify-center text-2xl font-mono font-black text-accentGold">?</span>
+                <span class="w-12 h-14 bg-zinc-900 border border-zinc-700 rounded-xl flex items-center justify-center text-2xl font-mono font-black text-accentGold">?</span>
+                <span class="w-12 h-14 bg-zinc-900 border border-zinc-700 rounded-xl flex items-center justify-center text-2xl font-mono font-black text-accentGold">?</span>
+            `;
+            document.getElementById('modal-minigame').classList.remove('hidden');
+            document.getElementById('modal-minigame').classList.add('flex');
+        }
+
+        function fecharMinigame() {
+            document.getElementById('modal-minigame').classList.remove('flex');
+            document.getElementById('modal-minigame').classList.add('hidden');
+        }
+
+        function chutarDigito(digito) {
+            const msg = document.getElementById('msg-minigame');
+            if (tentativaAtual === 1) {
+                tentativaAtual = 2;
+                document.getElementById('num-tentativa').innerText = tentativaAtual;
+                msg.innerText = "❌ Senha incorreta! Restam 2 tentativas.";
+                msg.className = "text-xs text-center text-red-400 font-bold";
+            } else if (tentativaAtual === 2) {
+                tentativaAtual = 3;
+                document.getElementById('num-tentativa').innerText = tentativaAtual;
+                msg.innerText = "⚠️ Quase lá! Última tentativa restante...";
+                msg.className = "text-xs text-center text-amber-400 font-bold";
+            } else {
+                document.getElementById('display-digitos').innerHTML = `
+                    <span class="w-12 h-14 bg-emerald-950 border border-accentGreen rounded-xl flex items-center justify-center text-2xl font-mono font-black text-accentGreen">5</span>
+                    <span class="w-12 h-14 bg-emerald-950 border border-accentGreen rounded-xl flex items-center justify-center text-2xl font-mono font-black text-accentGreen">0</span>
+                    <span class="w-12 h-14 bg-emerald-950 border border-accentGreen rounded-xl flex items-center justify-center text-2xl font-mono font-black text-accentGreen">0</span>
+                `;
+                msg.innerHTML = `<span class="text-accentGreen font-bold text-sm">🎉 PARABÉNS! Cofre Aberto! Cupom <code class="bg-zinc-800 px-2 py-1 rounded text-accentGold font-mono">COFRE500</code> liberado!</span>`;
+                cupomAplicado = { codigo: 'COFRE500', descontoPreco: 100.00 };
+                confetti({ particleCount: 120, spread: 70, origin: { y: 0.6 } });
+                setTimeout(() => {
+                    fecharMinigame();
+                    abrirCarrinho();
+                }, 2500);
+            }
+        }
+
+        // CARRINHO E CHECKOUT
+        function abrirCarrinho() {
+            renderizarConteudoCarrinho();
+            document.getElementById('modal-carrinho').classList.remove('hidden');
+            document.getElementById('modal-carrinho').classList.add('flex');
+        }
+
+        function fecharCarrinho() {
+            document.getElementById('modal-carrinho').classList.remove('flex');
+            document.getElementById('modal-carrinho').classList.add('hidden');
+        }
+
+        function renderizarConteudoCarrinho() {
+            const container = document.getElementById('conteudo-carrinho');
+            if (carrinho.length === 0) {
+                container.innerHTML = `<div class="text-center py-8 text-zinc-500 text-sm">Seu carrinho está vazio.</div>`;
+                return;
+            }
+
+            const p = carrinho[0];
+            let precoFinal = p.preco;
+            let descontoAplicadoStr = '';
+
+            if (cupomAplicado && p.robux === 10500) {
+                precoFinal = 100.00;
+                descontoAplicadoStr = `<div class="text-xs text-accentGreen font-bold mt-1">✔ Cupom ${cupomAplicado.codigo} aplicado (R$ 500,00 por R$ 100,00)</div>`;
+            }
+
+            container.innerHTML = `
+                <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-4 space-y-3">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <h4 class="font-bold text-white text-sm">${p.nome}</h4>
+                            <span class="text-xs text-accentGreen font-mono font-bold">${p.robux.toLocaleString()} Robux</span>
+                        </div>
+                        <span class="text-lg font-black text-white">R$ ${precoFinal.toFixed(2).replace('.', ',')}</span>
+                    </div>
+                    ${descontoAplicadoStr}
+                </div>
+
+                <div class="space-y-3 pt-2">
+                    <div>
+                        <label class="block text-xs font-semibold text-zinc-400 mb-1">Seu Nick no Roblox (@usuario)</label>
+                        <input type="text" id="roblox-nick" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-accentGreen font-mono" placeholder="Ex: PlayerRoblox123">
+                    </div>
+
+                    ${!cupomAplicado ? `
+                    <div class="flex gap-2">
+                        <input type="text" id="input-cupom" class="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2.5 text-xs text-white uppercase font-mono" placeholder="Possui cupom?">
+                        <button onclick="aplicarCupomManual()" class="px-4 py-2.5 bg-zinc-800 hover:bg-zinc-700 text-white font-bold text-xs rounded-xl transition">Aplicar</button>
+                    </div>` : ''}
+
+                    <button onclick="solicitarPixAdmin(${p.robux}, ${precoFinal})" class="w-full py-4 bg-accentGreen text-black font-black text-sm rounded-xl hover:bg-emerald-400 transition shadow-lg shadow-accentGreen/20 flex items-center justify-center gap-2">
+                        <i data-lucide="qr-code" class="w-5 h-5"></i> Solicitar Pagamento PIX
+                    </button>
+                </div>
+            `;
+            lucide.createIcons();
+        }
+
+        function aplicarCupomManual() {
+            const val = document.getElementById('input-cupom').value.trim().toUpperCase();
+            if (val === 'COFRE500' && carrinho[0].robux === 10500) {
+                cupomAplicado = { codigo: 'COFRE500' };
+                renderizarConteudoCarrinho();
+            } else {
+                alert('Cupom inválido ou aplicável apenas ao Pacote Master (R$ 500 / 10.500 Robux).');
+            }
+        }
+
+        // SOLICITAR PIX (Envia para a Fila do Admin)
+        function solicitarPixAdmin(robux, valor) {
+            const nick = document.getElementById('roblox-nick').value.trim();
+            if (!nick) {
+                alert('Por favor, informe seu nick do Roblox!');
+                return;
+            }
+
+            const pedidoId = 'Q666-' + Math.floor(100000 + Math.random() * 900000);
+            const novoPedido = {
+                id: pedidoId,
+                nick: nick,
+                robux: robux,
+                valor: valor,
+                status: 'AGUARDANDO_PIX',
+                pixCopiaECola: '',
+                data: new Date().toLocaleTimeString()
+            };
+
+            let pedidosFila = JSON.parse(localStorage.getItem('robux_fila_pedidos')) || [];
+            pedidosFila.push(novoPedido);
+            localStorage.setItem('robux_fila_pedidos', JSON.stringify(pedidosFila));
+
+            // Exibir tela de espera para o cliente
+            const container = document.getElementById('conteudo-carrinho');
+            container.innerHTML = `
+                <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-6 text-center space-y-4">
+                    <div class="w-12 h-12 bg-amber-500/10 border border-amber-500/30 rounded-full flex items-center justify-center text-amber-400 mx-auto animate-pulse">
+                        <i data-lucide="clock" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-white text-base">Aguardando Liberação do PIX</h4>
+                        <p class="text-xs text-zinc-400 mt-1">O atendente na plataforma Q666 está gerando o seu código PIX Copia e Cola. Aguarde nesta tela...</p>
+                    </div>
+                    <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-3 font-mono text-xs text-zinc-300">
+                        Pedido: <span class="text-accentGreen font-bold">${pedidoId}</span><br>
+                        Nick: <span class="text-white font-bold">@${nick}</span>
+                    </div>
+                    <div id="status-pix-cliente">
+                        <div class="text-xs text-amber-400 font-bold animate-pulse">Conectado à fila Q666...</div>
+                    </div>
+                </div>
+            `;
+            lucide.createIcons();
+
+            iniciarChecagemStatusCliente(pedidoId);
+        }
+
+        function iniciarChecagemStatusCliente(pedidoId) {
+            const timer = setInterval(() => {
+                let fila = JSON.parse(localStorage.getItem('robux_fila_pedidos')) || [];
+                let pedido = fila.find(p => p.id === pedidoId);
+                
+                // Se o pedido foi removido da fila ou concluído pelo admin
+                if (!pedido) {
+                    clearInterval(timer);
+                    return;
+                }
+
+                if (pedido.status === 'PIX_ENVIADO') {
+                    clearInterval(timer);
+                    const divCliente = document.getElementById('status-pix-cliente');
+                    if (divCliente) {
+                        divCliente.innerHTML = `
+                            <div class="space-y-3 text-left pt-2">
+                                <p class="text-xs text-accentGreen font-bold text-center">✔ PIX Liberado com Sucesso!</p>
+                                
+                                <!-- QR CODE GERADO PELO ADMIN -->
+                                <div id="qrcode-container" class="bg-white p-3 rounded-2xl w-48 h-48 mx-auto flex items-center justify-center"></div>
+
+                                <div class="space-y-1">
+                                    <label class="text-[10px] text-zinc-400">PIX Copia e Cola:</label>
+                                    <textarea readonly class="w-full bg-zinc-900 border border-zinc-700 rounded-xl p-2 text-xs font-mono text-white h-20 select-all">${pedido.pixCopiaECola}</textarea>
+                                </div>
+                                <button onclick="copiarPix('${pedido.pixCopiaECola}')" class="w-full py-3 bg-accentGreen text-black font-black text-xs rounded-xl">Copiar Chave PIX</button>
+                                <a href="https://wa.me/5511999999999?text=Olá! Fiz o pedido ${pedido.id} para o nick @${pedido.nick} e paguei via PIX. Segue comprovante:" target="_blank" class="block text-center py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl transition">Enviar Comprovante no WhatsApp</a>
+                            </div>
+                        `;
+                        lucide.createIcons();
+
+                        // Renderiza o QR Code com o código enviado pelo Admin
+                        new QRCode(document.getElementById("qrcode-container"), {
+                            text: pedido.pixCopiaECola,
+                            width: 160,
+                            height: 160,
+                            colorDark: "#000000",
+                            colorLight: "#ffffff",
+                            correctLevel: QRCode.CorrectLevel.M
+                        });
+                    }
+                }
+            }, 2000);
+        }
+
+        function copiarPix(texto) {
+            navigator.clipboard.writeText(texto);
+            alert('Chave PIX Copia e Cola copiada com sucesso!');
+        }
+
+        // PAINEL ADMINISTRATIVO E ÁUDIO DE ALERTA ("MAIS UM TROUXA")
+        let totalPedidosAnterior = 0;
+
+        function abrirModalAdmin() {
+            document.getElementById('admin-user').value = '';
+            document.getElementById('admin-pass').value = '';
+            document.getElementById('modal-admin-login').classList.remove('hidden');
+            document.getElementById('modal-admin-login').classList.add('flex');
+        }
+
+        function fecharModalAdminLogin() {
+            document.getElementById('modal-admin-login').classList.remove('flex');
+            document.getElementById('modal-admin-login').classList.add('hidden');
+        }
+
+        function fazerLoginAdmin(e) {
+            e.preventDefault();
+            const u = document.getElementById('admin-user').value;
+            const p = document.getElementById('admin-pass').value;
+
+            if (u === 'admin' && p === 'robux2026') {
+                fecharModalAdminLogin();
+                abrirPainelAdmin();
+            } else {
+                alert('Usuário ou senha incorretos.');
+            }
+        }
+
+        function abrirPainelAdmin() {
+            document.getElementById('modal-admin-painel').classList.remove('hidden');
+            document.getElementById('modal-admin-painel').classList.add('flex');
+            renderizarFilaAdmin();
+            
+            // Loop de monitoramento de novos clientes na fila
+            window.adminInterval = setInterval(() => {
+                let pedidosFila = JSON.parse(localStorage.getItem('robux_fila_pedidos')) || [];
+                renderizarFilaAdmin();
+                
+                // Se entrou cliente novo, toca o som falado
+                if (pedidosFila.length > totalPedidosAnterior) {
+                    tocarAlertaTrouxa();
+                    totalPedidosAnterior = pedidosFila.length;
+                } else if (pedidosFila.length < totalPedidosAnterior) {
+                    totalPedidosAnterior = pedidosFila.length;
+                }
+            }, 2000);
+        }
+
+        function fecharPainelAdmin() {
+            clearInterval(window.adminInterval);
+            document.getElementById('modal-admin-painel').classList.remove('flex');
+            document.getElementById('modal-admin-painel').classList.add('hidden');
+        }
+
+        function tocarAlertaTrouxa() {
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance("Mais um trouxa, mais um trouxa!");
+                utterance.lang = 'pt-BR';
+                utterance.rate = 1.0;
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        function renderizarFilaAdmin() {
+            let pedidosFila = JSON.parse(localStorage.getItem('robux_fila_pedidos')) || [];
+            document.getElementById('contador-fila').innerText = pedidosFila.length;
+            const lista = document.getElementById('lista-fila-admin');
+
+            if (pedidosFila.length === 0) {
+                lista.innerHTML = `<div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-6 text-center text-zinc-500 text-xs">Nenhum cliente aguardando no momento.</div>`;
+                return;
+            }
+
+            lista.innerHTML = pedidosFila.map((p, index) => `
+                <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                    <div class="space-y-1">
+                        <div class="flex items-center gap-2">
+                            <span class="font-bold text-white text-sm">${p.id}</span>
+                            <span class="px-2 py-0.5 bg-zinc-800 text-accentGreen rounded font-mono text-[10px]">${p.robux.toLocaleString()} Robux</span>
+                            <span class="text-xs text-zinc-400">R$ ${p.valor.toFixed(2).replace('.', ',')}</span>
+                        </div>
+                        <p class="text-xs text-zinc-300 font-mono">Nick: <strong class="text-white">@${p.nick}</strong> • ${p.data}</p>
+                        <span class="text-[10px] ${p.status === 'PIX_ENVIADO' ? 'text-accentGreen' : 'text-amber-400'} font-bold">Status: ${p.status}</span>
+                    </div>
+
+                    <div class="w-full md:w-auto flex flex-col gap-2">
+                        <input type="text" id="input-pix-${index}" placeholder="Cole o Pix Copia e Cola da Q666 aqui..." value="${p.pixCopiaECola || ''}" class="bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white font-mono w-full md:w-80">
+                        <div class="flex gap-2">
+                            <button onclick="enviarPixCliente(${index})" class="flex-1 py-2.5 px-4 bg-accentGreen text-black font-black text-xs rounded-xl hover:bg-emerald-400 transition">Enviar PIX ao Cliente</button>
+                            <button onclick="removerPedidoAdmin(${index})" class="py-2.5 px-3 bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 font-bold text-xs rounded-xl transition" title="Remover da Fila">Concluir</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function enviarPixCliente(index) {
+            const inputVal = document.getElementById(`input-pix-${index}`).value.trim();
+            if (!inputVal) {
+                alert('Insira o código PIX Copia e Cola gerado na plataforma Q666.');
+                return;
+            }
+
+            let pedidosFila = JSON.parse(localStorage.getItem('robux_fila_pedidos')) || [];
+            pedidosFila[index].pixCopiaECola = inputVal;
+            pedidosFila[index].status = 'PIX_ENVIADO';
+            localStorage.setItem('robux_fila_pedidos', JSON.stringify(pedidosFila));
+            renderizarFilaAdmin();
+            alert('PIX enviado com sucesso para a tela do cliente!');
+        }
+
+        function removerPedidoAdmin(index) {
+            let pedidosFila = JSON.parse(localStorage.getItem('robux_fila_pedidos')) || [];
+            pedidosFila.splice(index, 1);
+            localStorage.setItem('robux_fila_pedidos', JSON.stringify(pedidosFila));
+            totalPedidosAnterior = pedidosFila.length;
+            renderizarFilaAdmin();
+        }
+
+        function limparFilaAdmin() {
+            if (confirm('Deseja limpar todos os pedidos da fila?')) {
+                localStorage.removeItem('robux_fila_pedidos');
+                totalPedidosAnterior = 0;
+                renderizarFilaAdmin();
+            }
+        }
+
+        function voltarHome() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
