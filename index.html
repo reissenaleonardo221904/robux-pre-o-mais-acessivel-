@@ -1,652 +1,972 @@
 <!DOCTYPE html>
-<html lang="pt-BR" class="dark">
+<html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RobuxStore - Loja Oficial de Robux</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    colors: {
-                        darkBg: '#09090b',
-                        cardBg: '#121216',
-                        accentGreen: '#22c55e',
-                        accentGold: '#eab308',
-                    }
-                }
-            }
-        }
-    </script>
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <!-- Canvas Confetti -->
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
-    <!-- QRCode Generator Library -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-</head>
-<body class="bg-darkBg text-zinc-100 min-h-screen font-sans selection:bg-accentGreen selection:text-black">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Catálogo de Robux • Loja Gamer</title>
+  <!-- Tailwind CSS CDN para utilitários responsivos -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fonte Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #060a13;
+      --card: #0e1628;
+      --card-2: #13203b;
+      --border: #1e2d4a;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #00e676;
+      --accent-hover: #00c864;
+      --gold: #fbbf24;
+      --danger: #f87171;
+    }
 
-    <!-- HEADER -->
-    <header class="sticky top-0 z-40 bg-darkBg/90 backdrop-blur border-b border-zinc-800">
-        <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
-            <div class="flex items-center gap-3 cursor-pointer" onclick="voltarHome()">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-accentGreen to-emerald-400 flex items-center justify-center shadow-lg shadow-accentGreen/20">
-                    <i data-lucide="zap" class="text-black w-6 h-6 stroke-[2.5]"></i>
-                </div>
-                <div>
-                    <h1 class="font-black text-xl tracking-wider text-white">ROBUX<span class="text-accentGreen">STORE</span></h1>
-                    <p class="text-[10px] text-zinc-400 font-mono tracking-widest uppercase">Entrega Instantânea Q666</p>
-                </div>
-            </div>
-            
-            <div class="flex items-center gap-3">
-                <button onclick="abrirMinigame()" class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-accentGold/10 border border-accentGold/30 text-accentGold text-xs font-bold hover:bg-accentGold/20 transition">
-                    <i data-lucide="gamepad-2" class="w-4 h-4"></i> Desafio do Cofre (Ganhe Desconto)
-                </button>
-                <button onclick="abrirCarrinho()" class="relative p-2.5 rounded-xl bg-zinc-900 border border-zinc-800 hover:border-zinc-700 transition flex items-center gap-2">
-                    <i data-lucide="shopping-cart" class="w-5 h-5 text-zinc-300"></i>
-                    <span id="cart-count" class="absolute -top-1.5 -right-1.5 bg-accentGreen text-black font-black text-xs w-5 h-5 rounded-full flex items-center justify-center shadow">0</span>
-                </button>
-                <button onclick="abrirModalAdmin()" class="p-2.5 rounded-xl bg-zinc-900 border border-zinc-800 hover:border-zinc-700 transition text-zinc-400 hover:text-white" title="Área Administrativa">
-                    <i data-lucide="shield-check" class="w-5 h-5"></i>
-                </button>
-            </div>
-        </div>
+    * {
+      box-sizing: border-box;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 15% 10%, rgba(0, 230, 118, 0.08), transparent 35%),
+        radial-gradient(circle at 85% 15%, rgba(251, 191, 36, 0.07), transparent 35%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      margin: 0;
+      padding: 22px 16px 76px;
+      overflow-x: hidden;
+    }
+
+    @keyframes floatSoft {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(0, 230, 118, 0.25); }
+      50% { box-shadow: 0 0 20px 2px rgba(0, 230, 118, 0.16); }
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 800px;
+      margin: 0 auto;
+      animation: popIn 0.35s ease-out;
+    }
+
+    .badge-top {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(0, 230, 118, 0.12);
+      color: var(--accent);
+      border: 1px solid rgba(0, 230, 118, 0.38);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      animation: floatSoft 3.2s ease-in-out infinite;
+    }
+
+    .catalog-card {
+      background: linear-gradient(180deg, var(--card) 0%, #0b1221 100%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .catalog-card:hover {
+      transform: translateY(-4px) scale(1.01);
+      border-color: var(--accent);
+      box-shadow: 0 12px 28px -10px rgba(0, 230, 118, 0.22);
+    }
+
+    .catalog-card.featured {
+      border-color: rgba(251, 191, 36, 0.45);
+      background: linear-gradient(180deg, #131d34 0%, #0b1221 100%);
+    }
+
+    .catalog-card.featured:hover {
+      border-color: var(--gold);
+      box-shadow: 0 12px 28px -10px rgba(251, 191, 36, 0.25);
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: linear-gradient(135deg, var(--accent) 0%, #10b981 100%);
+      color: #04130a;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s ease, filter 0.15s ease;
+      animation: pulseGlow 3s infinite;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    .btn-sec {
+      background-color: #1e293b;
+      color: var(--text);
+      border: 1px solid #334155;
+      border-radius: 9px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .btn-sec:hover {
+      border-color: var(--accent);
+      background-color: #243247;
+    }
+
+    .btn-wa {
+      background-color: #22c55e;
+      color: #052e16;
+      border: none;
+      border-radius: 9px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+
+    .btn-wa:hover {
+      filter: brightness(1.05);
+      transform: translateY(-1px);
+    }
+
+    .btn-del {
+      background: rgba(248, 113, 113, 0.12);
+      color: var(--danger);
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .steps-box {
+      background: linear-gradient(180deg, var(--card) 0%, #0a101d 100%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    .secret-admin-btn {
+      position: fixed;
+      right: 14px;
+      bottom: 14px;
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      width: 38px;
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: 16px;
+      cursor: pointer;
+      opacity: 0.35;
+      transition: opacity 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+      z-index: 50;
+    }
+
+    .secret-admin-btn:hover {
+      opacity: 1;
+      border-color: var(--accent);
+      transform: scale(1.06);
+    }
+
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 7, 18, 0.88);
+      backdrop-filter: blur(5px);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .overlay.open {
+      display: flex;
+    }
+
+    .modal-panel {
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 920px;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 20px;
+      animation: popIn 0.2s ease-out;
+    }
+
+    .modal-sm {
+      max-width: 440px;
+    }
+
+    .form-input {
+      width: 100%;
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 11px;
+      padding: 11px 12px;
+      font-size: 14px;
+      margin-bottom: 12px;
+      transition: border-color 0.15s ease;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .step-window {
+      background-color: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .step-window.gold-border {
+      border-color: rgba(251, 191, 36, 0.5);
+      background: rgba(251, 191, 36, 0.07);
+    }
+
+    .tab-btn {
+      white-space: nowrap;
+      background-color: var(--bg);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: rgba(0, 230, 118, 0.14);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .stat-card {
+      background-color: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .lead-card {
+      background-color: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Cabeçalho Gamer Acolhedor -->
+    <header class="text-center mb-7">
+      <div class="badge-top mb-3">⚡ ENTREGA RÁPIDA • PIX DIRETO • CLIMA DE TROPA</div>
+      <h1 class="text-2xl sm:text-3xl md:text-4xl font-black mb-2 text-slate-50 tracking-tight">
+        Bora montar seu drip no Roblox? 🎮
+      </h1>
+      <p class="text-sm sm:text-base leading-relaxed max-w-xl mx-auto" style="color: var(--muted);">
+        Pega o pacote que combina com a sua gameplay, manda seu nick sem stress e fale direto com a gente no WhatsApp. Sem enrolação!
+      </p>
     </header>
 
-    <!-- BANNER MINIGAME MOBILE -->
-    <div class="md:hidden bg-gradient-to-r from-amber-500/20 via-yellow-500/10 to-transparent border-b border-accentGold/20 px-4 py-2.5 flex items-center justify-between">
-        <div class="flex items-center gap-2">
-            <i data-lucide="gift" class="w-5 h-5 text-accentGold animate-bounce"></i>
-            <span class="text-xs font-bold text-accentGold">Cofre Premiado: Leve R$ 500 por R$ 100!</span>
-        </div>
-        <button onclick="abrirMinigame()" class="px-2.5 py-1 bg-accentGold text-black font-bold text-xs rounded shadow">Jogar</button>
+    <!-- Grade de Pacotes -->
+    <main class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 mb-6" id="catalogo"></main>
+
+    <!-- Como funciona -->
+    <section class="steps-box">
+      <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+        <strong class="text-slate-50 text-sm">🚀 Como funciona na prática:</strong>
+        <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full" style="background: rgba(251,191,36,0.12); color: var(--gold);">
+          3 indicações = +25 Robux
+        </span>
+      </div>
+      <ul class="list-disc pl-5 space-y-1.5">
+        <li>Escolha o pacote e clique em <strong class="text-slate-50">Quero este</strong>.</li>
+        <li>Preencha <strong class="text-slate-50">nome completo</strong>, <strong class="text-slate-50">nick do Roblox</strong> e <strong class="text-slate-50">número de celular</strong> (e o nick de quem te indicou, se tiver).</li>
+        <li>Confira os avisos rápidos e já chama no WhatsApp para combinar tudo de boa.</li>
+      </ul>
+    </section>
+  </div>
+
+  <!-- Botão discreto de acesso ADM -->
+  <button class="secret-admin-btn" id="btnOpenAdmin" title="Acesso restrito" aria-label="Acesso Administrador">🔒</button>
+
+  <!-- Modal Etapa 1: Dados Obrigatórios do Pedido -->
+  <div class="overlay" id="pedidoOverlay">
+    <div class="modal-panel modal-sm">
+      <div class="flex justify-between items-center pb-3 mb-4 border-b" style="border-color: var(--border);">
+        <strong class="text-base">Seus Dados do Pedido ✨</strong>
+        <button class="btn-sec" id="btnCancelarPedido">Cancelar</button>
+      </div>
+
+      <div id="pedidoResumoPacote" class="text-center font-extrabold text-sm rounded-xl py-2.5 px-3 mb-3.5" style="background: rgba(0,230,118,0.12); border: 1px solid rgba(0,230,118,0.35); color: var(--accent);"></div>
+      <div id="pedidoErr" class="hidden text-xs mb-3 p-2.5 rounded-lg" style="color: var(--danger); background: rgba(248,113,113,0.1); border: 1px solid rgba(248,113,113,0.3);">
+        Opa! Confere aí: preencha nome completo, nick do Roblox e um celular válido (mínimo 10 dígitos).
+      </div>
+
+      <label class="block text-xs font-bold mb-1.5" style="color: var(--muted);" for="clienteNomeCompleto">Nome completo *</label>
+      <input type="text" id="clienteNomeCompleto" class="form-input" placeholder="Ex: João da Silva" autocomplete="name" />
+
+      <label class="block text-xs font-bold mb-1.5" style="color: var(--muted);" for="clienteNick">Nick do Roblox *</label>
+      <input type="text" id="clienteNick" class="form-input" placeholder="Ex: player123" autocomplete="off" />
+
+      <label class="block text-xs font-bold mb-1.5" style="color: var(--muted);" for="clienteCelular">Número de celular *</label>
+      <input type="tel" id="clienteCelular" class="form-input" placeholder="Ex: 11999999999" autocomplete="tel" />
+
+      <label class="block text-xs font-bold mb-1.5" style="color: var(--muted);" for="clienteIndicacao">Nick de quem indicou (opcional)</label>
+      <input type="text" id="clienteIndicacao" class="form-input" placeholder="Ex: nick_do_amigo" autocomplete="off" />
+
+      <button class="btn-primary mt-1" id="btnAvancarPassos">Bora para os avisos →</button>
     </div>
+  </div>
 
-    <!-- MAIN HERO & CATALOG -->
-    <main class="max-w-7xl mx-auto px-4 py-8 space-y-12">
-        <!-- HERO SECTION -->
-        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-zinc-900 via-zinc-900/90 to-emerald-950/40 border border-zinc-800 p-8 md:p-12 shadow-2xl">
-            <div class="absolute -right-20 -bottom-20 w-96 h-96 bg-accentGreen/10 rounded-full blur-3xl pointer-events-none"></div>
-            <div class="relative z-10 max-w-2xl space-y-6">
-                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accentGreen/10 border border-accentGreen/30 text-accentGreen text-xs font-mono font-semibold">
-                    <span class="w-2 h-2 rounded-full bg-accentGreen animate-pulse"></span> Sistema Q666 Conectado • PIX 100% Automático
-                </div>
-                <h2 class="text-4xl md:text-6xl font-black tracking-tight text-white leading-none">
-                    COMPRE <span class="text-transparent bg-clip-text bg-gradient-to-r from-accentGreen to-emerald-400">ROBUX</span> COM SEGURANÇA E BÔNUS.
-                </h2>
-                <p class="text-zinc-400 text-sm md:text-base">
-                    Entrega via Gamepass com suporte dedicado. Aproveite os pacotes oficiais ou participe do nosso Desafio do Cofre para garantir descontos imperdíveis!
-                </p>
-                <div class="flex flex-wrap gap-4 pt-2">
-                    <a href="#catalogo" class="px-6 py-3.5 rounded-xl bg-accentGreen text-black font-black text-sm tracking-wide hover:bg-emerald-400 transition shadow-lg shadow-accentGreen/20 flex items-center gap-2">
-                        <i data-lucide="zap" class="w-4 h-4 fill-black"></i> Ver Pacotes
-                    </a>
-                    <button onclick="abrirMinigame()" class="px-6 py-3.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white font-bold text-sm tracking-wide border border-zinc-700 transition flex items-center gap-2">
-                        <i data-lucide="lock" class="w-4 h-4 text-accentGold"></i> Tentar o Cofre Premiado
-                    </button>
-                </div>
-            </div>
+  <!-- Modal Etapa 2: Avisos Importantes (Duas Janelas) -->
+  <div class="overlay" id="passosOverlay">
+    <div class="modal-panel modal-sm">
+      <div class="flex justify-between items-center pb-3 mb-4 border-b" style="border-color: var(--border);">
+        <strong class="text-base">Combinado Rápido 🎯</strong>
+        <button class="btn-sec" id="btnFecharPassos">Fechar</button>
+      </div>
+
+      <div class="step-window">
+        <div class="text-xs font-extrabold uppercase tracking-wide mb-1.5" style="color: var(--accent);">
+          Passo 1 • Pagou ou recebeu? Dá um toque!
         </div>
+        <p class="text-xs sm:text-sm leading-relaxed text-slate-100">
+          Assim que você fizer o pagamento, <strong>avise o vendedor</strong> no WhatsApp. E assim que os <strong>Robux caírem na conta do jogo</strong>, avise também para fecharmos tudo certinho.
+        </p>
+      </div>
 
-        <!-- CATALOGO DE PACOTES (9 VALORES INTEIROS) -->
-        <div id="catalogo" class="space-y-6">
-            <div class="flex items-center justify-between">
-                <div>
-                    <h3 class="text-2xl font-black text-white">Pacotes Disponíveis</h3>
-                    <p class="text-xs text-zinc-400">Escolha o pacote ideal para sua conta do Roblox</p>
-                </div>
-                <div class="text-xs text-zinc-400 font-mono">Valores em Reais (BRL)</div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" id="grid-produtos">
-                <!-- Gerado via JS -->
-            </div>
+      <div class="step-window gold-border">
+        <div class="text-xs font-extrabold uppercase tracking-wide mb-1.5" style="color: var(--gold);">
+          Passo 2 • Chamou a galera? Ganha bônus!
         </div>
-    </main>
+        <p class="text-xs sm:text-sm leading-relaxed text-slate-100">
+          Amigos que pedirem informando o <strong>seu nick do Roblox</strong> contam para você ganhar <strong>25 Robux a cada 3 pessoas</strong> indicadas. Chama o squad!
+        </p>
+      </div>
 
-    <!-- FOOTER -->
-    <footer class="border-t border-zinc-800 bg-zinc-950 mt-20 py-8 text-center text-xs text-zinc-500">
-        <p>RobuxStore &copy; 2026 - Todos os direitos reservados. Não afiliado à Roblox Corporation.</p>
-    </footer>
-
-    <!-- MODAL DO MINIGAME (DESAFIO DO COFRE) -->
-    <div id="modal-minigame" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
-        <div class="bg-zinc-900 border border-zinc-800 rounded-3xl max-w-md w-full p-6 md:p-8 space-y-6 relative shadow-2xl">
-            <button onclick="fecharMinigame()" class="absolute top-4 right-4 text-zinc-400 hover:text-white p-2">
-                <i data-lucide="x" class="w-5 h-5"></i>
-            </button>
-
-            <div class="text-center space-y-2">
-                <div class="w-14 h-14 bg-accentGold/10 border border-accentGold/30 rounded-2xl mx-auto flex items-center justify-center text-accentGold shadow-lg shadow-accentGold/10">
-                    <i data-lucide="lock" class="w-7 h-7"></i>
-                </div>
-                <h3 class="text-xl font-black text-white">Desafio do Cofre Robux</h3>
-                <p class="text-xs text-zinc-400">Adivinhe o código de 3 dígitos do cofre. Você tem <span class="text-accentGold font-bold">3 tentativas</span>!</p>
-            </div>
-
-            <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-6 text-center space-y-4">
-                <div class="flex justify-center gap-3" id="display-digitos">
-                    <span class="w-12 h-14 bg-zinc-900 border border-zinc-700 rounded-xl flex items-center justify-center text-2xl font-mono font-black text-accentGold">?</span>
-                    <span class="w-12 h-14 bg-zinc-900 border border-zinc-700 rounded-xl flex items-center justify-center text-2xl font-mono font-black text-accentGold">?</span>
-                    <span class="w-12 h-14 bg-zinc-900 border border-zinc-700 rounded-xl flex items-center justify-center text-2xl font-mono font-black text-accentGold">?</span>
-                </div>
-
-                <div id="status-tentativa" class="text-xs font-bold text-zinc-400">
-                    Tentativa <span id="num-tentativa">1</span> de 3
-                </div>
-
-                <div class="grid grid-cols-3 gap-2 pt-2">
-                    <button onclick="chutarDigito(1)" class="py-3 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-xl font-mono font-bold text-white transition">1</button>
-                    <button onclick="chutarDigito(3)" class="py-3 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-xl font-mono font-bold text-white transition">3</button>
-                    <button onclick="chutarDigito(7)" class="py-3 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-xl font-mono font-bold text-white transition">7</button>
-                    <button onclick="chutarDigito(2)" class="py-3 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-xl font-mono font-bold text-white transition">2</button>
-                    <button onclick="chutarDigito(5)" class="py-3 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-xl font-mono font-bold text-white transition">5</button>
-                    <button onclick="chutarDigito(9)" class="py-3 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-xl font-mono font-bold text-white transition">9</button>
-                </div>
-            </div>
-
-            <div id="msg-minigame" class="text-xs text-center text-zinc-400 min-h-[20px]"></div>
-        </div>
+      <button class="btn-primary mt-2" id="btnEnviarWhatsapp">Chamar no WhatsApp agora →</button>
     </div>
+  </div>
 
-    <!-- MODAL CARRINHO / CHECKOUT -->
-    <div id="modal-carrinho" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
-        <div class="bg-zinc-900 border border-zinc-800 rounded-3xl max-w-lg w-full p-6 md:p-8 space-y-6 relative shadow-2xl max-h-[90vh] overflow-y-auto">
-            <button onclick="fecharCarrinho()" class="absolute top-4 right-4 text-zinc-400 hover:text-white p-2">
-                <i data-lucide="x" class="w-5 h-5"></i>
-            </button>
-
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 bg-accentGreen/10 border border-accentGreen/30 rounded-xl flex items-center justify-center text-accentGreen">
-                    <i data-lucide="shopping-cart" class="w-5 h-5"></i>
-                </div>
-                <div>
-                    <h3 class="text-lg font-black text-white">Seu Carrinho</h3>
-                    <p class="text-xs text-zinc-400">Finalize seu pedido via PIX instantâneo</p>
-                </div>
-            </div>
-
-            <div id="conteudo-carrinho" class="space-y-4">
-                <!-- Conteúdo dinâmico -->
-            </div>
-        </div>
+  <!-- Modal de Login Administrador -->
+  <div class="overlay" id="loginOverlay">
+    <div class="modal-panel modal-sm">
+      <div class="flex justify-between items-center pb-3 mb-4 border-b" style="border-color: var(--border);">
+        <strong class="text-base">Acesso Administrador</strong>
+        <button class="btn-sec" id="btnFecharLogin">Fechar</button>
+      </div>
+      <div id="loginErr" class="hidden text-xs mb-3 p-2.5 rounded-lg" style="color: var(--danger); background: rgba(248,113,113,0.1); border: 1px solid rgba(248,113,113,0.3);">
+        Usuário ou senha incorretos.
+      </div>
+      <label class="block text-xs font-bold mb-1.5" style="color: var(--muted);" for="loginUser">Usuário</label>
+      <input type="text" id="loginUser" class="form-input" placeholder="Usuário" autocomplete="off" />
+      <label class="block text-xs font-bold mb-1.5" style="color: var(--muted);" for="loginPass">Senha</label>
+      <input type="password" id="loginPass" class="form-input" placeholder="Senha" />
+      <button class="btn-primary" id="btnFazerLogin">Entrar</button>
     </div>
+  </div>
 
-    <!-- MODAL LOGIN ADMIN -->
-    <div id="modal-admin-login" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
-        <div class="bg-zinc-900 border border-zinc-800 rounded-3xl max-w-sm w-full p-6 space-y-6 relative shadow-2xl">
-            <button onclick="fecharModalAdminLogin()" class="absolute top-4 right-4 text-zinc-400 hover:text-white p-2">
-                <i data-lucide="x" class="w-5 h-5"></i>
-            </button>
-            <div class="text-center space-y-1">
-                <div class="w-12 h-12 bg-zinc-800 border border-zinc-700 rounded-xl mx-auto flex items-center justify-center text-zinc-200">
-                    <i data-lucide="shield" class="w-6 h-6"></i>
-                </div>
-                <h3 class="text-lg font-black text-white">Área Administrativa</h3>
-                <p class="text-xs text-zinc-400">Acesso restrito ao operador</p>
-            </div>
-            <form onsubmit="fazerLoginAdmin(event)" class="space-y-4">
-                <div>
-                    <label class="block text-xs font-semibold text-zinc-400 mb-1">Usuário ADM</label>
-                    <input type="text" id="admin-user" autocomplete="off" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-accentGreen" placeholder="Digite seu usuário" required>
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-zinc-400 mb-1">Senha</label>
-                    <input type="password" id="admin-pass" autocomplete="off" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-accentGreen" placeholder="••••••••" required>
-                </div>
-                <button type="submit" class="w-full py-3 bg-accentGreen text-black font-black text-sm rounded-xl hover:bg-emerald-400 transition">Entrar no Painel</button>
-            </form>
+  <!-- Painel Gerenciador de Leads (Admin) -->
+  <div class="overlay" id="adminOverlay">
+    <div class="modal-panel">
+      <div class="flex flex-wrap justify-between items-center gap-3 pb-3 mb-4 border-b" style="border-color: var(--border);">
+        <div>
+          <strong class="text-lg block">Gerenciador de Leads</strong>
+          <div class="text-xs" style="color: var(--muted);" id="loggedUserLabel"></div>
         </div>
-    </div>
-
-    <!-- MODAL PAINEL ADMIN -->
-    <div id="modal-admin-painel" class="fixed inset-0 z-50 bg-black/90 backdrop-blur-sm hidden items-center justify-center p-4">
-        <div class="bg-zinc-900 border border-zinc-800 rounded-3xl max-w-4xl w-full p-6 md:p-8 space-y-6 relative shadow-2xl max-h-[90vh] overflow-y-auto">
-            <div class="flex items-center justify-between border-b border-zinc-800 pb-4">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 bg-accentGreen/10 border border-accentGreen/30 rounded-xl flex items-center justify-center text-accentGreen">
-                        <i data-lucide="shield-check" class="w-5 h-5"></i>
-                    </div>
-                    <div>
-                        <h3 class="text-lg font-black text-white">Painel de Controle Q666</h3>
-                        <p class="text-xs text-zinc-400">Clientes aguardando você enviar a chave Copia e Cola / QR Code</p>
-                    </div>
-                </div>
-                <button onclick="fecharPainelAdmin()" class="px-4 py-2 bg-zinc-800 hover:bg-zinc-700 text-white rounded-xl text-xs font-bold transition">Sair do Painel</button>
-            </div>
-
-            <div class="space-y-4">
-                <div class="flex items-center justify-between">
-                    <h4 class="text-sm font-bold text-zinc-300">Fila de Pedidos Real-Time (<span id="contador-fila">0</span>)</h4>
-                    <button onclick="limparFilaAdmin()" class="text-xs text-red-400 hover:text-red-300 underline">Limpar Fila</button>
-                </div>
-                <div id="lista-fila-admin" class="space-y-3">
-                    <!-- Gerado via JS -->
-                </div>
-            </div>
+        <div class="flex gap-2">
+          <button class="btn-sec" id="btnToggleAddBox">+ Novo Pedido</button>
+          <button class="btn-sec" id="btnSairAdmin">Sair</button>
         </div>
+      </div>
+
+      <!-- Caixa de Novo Pedido Manual -->
+      <div id="addBox" class="hidden rounded-xl p-3.5 mb-4" style="background-color: var(--bg); border: 1px dashed #334155;">
+        <div class="text-xs font-bold mb-2.5">Adicionar pedido manual</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2">
+          <input type="text" id="addNomeCompleto" class="form-input !mb-0" placeholder="Nome completo" />
+          <input type="text" id="addNick" class="form-input !mb-0" placeholder="Nick do Roblox" />
+          <input type="text" id="addWa" class="form-input !mb-0" placeholder="Celular (11999999999)" />
+          <select id="addPacote" class="form-input !mb-0"></select>
+        </div>
+        <button class="btn-primary mt-2.5 !py-2.5" id="btnSalvarManual">Salvar na aba Novos</button>
+      </div>
+
+      <!-- Abas do Painel -->
+      <div class="flex gap-2 overflow-x-auto pb-2 mb-4 border-b" style="border-color: var(--border);" id="adminTabs">
+        <button class="tab-btn active" data-tab="resumo">📊 Visitas &amp; Resumo</button>
+        <button class="tab-btn" data-tab="novos">🆕 Novos (<span id="cnt-novos">0</span>)</button>
+        <button class="tab-btn" data-tab="andamento">⏳ Andamento / Pix (<span id="cnt-andamento">0</span>)</button>
+        <button class="tab-btn" data-tab="confirmacao">🔎 Aguard. Confirmação (<span id="cnt-confirmacao">0</span>)</button>
+        <button class="tab-btn" data-tab="finalizados">✅ Finalizados (<span id="cnt-finalizados">0</span>)</button>
+      </div>
+
+      <!-- Conteúdo dinâmico da aba -->
+      <div id="tabContent"></div>
     </div>
+  </div>
 
-    <!-- SCRIPT DA LOJA -->
-    <script>
-        const produtos = [
-            { id: 1, nome: "Pacote Iniciante", robux: 200, preco: 10.00, icone: "sparkles", destaque: false },
-            { id: 2, nome: "Pacote Básico", robux: 630, preco: 30.00, icone: "gift", destaque: false },
-            { id: 3, nome: "Pacote Popular", robux: 1050, preco: 50.00, icone: "zap", destaque: true },
-            { id: 4, nome: "Pacote Avançado", robux: 2100, preco: 100.00, icone: "shield", destaque: false },
-            { id: 5, nome: "Pacote Master", robux: 10500, preco: 500.00, icone: "crown", destaque: false, especialCupom: "COFRE500" },
-            { id: 6, nome: "Pacote Pro", robux: 21000, preco: 1000.00, icone: "award", destaque: false },
-            { id: 7, nome: "Pacote Elite", robux: 105000, preco: 5000.00, icone: "gem", destaque: false },
-            { id: 8, nome: "Pacote Lendário", robux: 210000, preco: 10000.00, icone: "flame", destaque: false },
-            { id: 9, nome: "Pacote Supremo", robux: 1250000, preco: 50000.00, icone: "star", destaque: false }
-        ];
+  <!-- Modal customizado de confirmação de exclusão -->
+  <div class="overlay" id="confirmDeleteOverlay">
+    <div class="modal-panel modal-sm text-center">
+      <strong class="text-base block mb-2">Remover pedido?</strong>
+      <p class="text-xs mb-4" style="color: var(--muted);">Esta ação excluirá o pedido do gerenciador local.</p>
+      <div class="flex justify-center gap-2">
+        <button class="btn-sec" id="btnCancelDelete">Cancelar</button>
+        <button class="btn-del" id="btnConfirmDelete">Sim, remover</button>
+      </div>
+    </div>
+  </div>
 
-        let carrinho = [];
-        let cupomAplicado = null;
-        let tentativaAtual = 1;
+  <script>
+    (function () {
+      "use strict";
 
-        document.addEventListener('DOMContentLoaded', () => {
-            renderizarCatalogo();
-            atualizarContadorCarrinho();
-            lucide.createIcons();
+      const MEU_WHATSAPP = "5511992478077";
+
+      const PACOTES = [
+        { qtd: "25 Robux", preco: "R$ 5,00", valor: 5, desc: "Pra testar a loja ou dar um tapa no visual", tag: "" },
+        { qtd: "100 Robux", preco: "R$ 13,00", valor: 13, desc: "Combinação rápida e entrega combinada no Zap", tag: "" },
+        { qtd: "200 Robux", preco: "R$ 23,00", valor: 23, desc: "Mandar bem nos acessórios e itens", tag: "" },
+        { qtd: "400 Robux", preco: "R$ 37,00", valor: 37, desc: "O queridinho da galera no servidor", tag: "🔥 MAIS VENDIDO" },
+        { qtd: "500 Robux", preco: "R$ 48,00", valor: 48, desc: "Skins completas e gamepasses sem aperto", tag: "" },
+        { qtd: "1.000 Robux", preco: "R$ 85,00", valor: 85, desc: "Pacote pesado pro inventário ficar gigante", tag: "⭐ PROMO" }
+      ];
+
+      const USUARIOS_ADM = [
+        { user: "ADMleonardo", pass: "eusouprospero", role: "Admin Principal" },
+        { user: "Ajuda", pass: "Ajuda1", role: "Atendimento (Secundário)" }
+      ];
+
+      const STORAGE_KEYS = {
+        VISITAS: "robux_visitas_v1",
+        LEADS: "robux_leads_v1",
+        SESSION: "robux_adm_session_v1"
+      };
+
+      let abaAtual = "resumo";
+      let pacoteSelecionadoIdx = null;
+      let rascunhoPedido = null;
+      let leadParaExcluirId = null;
+
+      function safeGetStorage(key, fallback) {
+        try {
+          const val = localStorage.getItem(key);
+          return val !== null ? val : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function safeSetStorage(key, value) {
+        try {
+          localStorage.setItem(key, value);
+        } catch (e) {
+          console.warn("Armazenamento local indisponível:", e);
+        }
+      }
+
+      function registrarVisita() {
+        const v = parseInt(safeGetStorage(STORAGE_KEYS.VISITAS, "0"), 10) + 1;
+        safeSetStorage(STORAGE_KEYS.VISITAS, String(v));
+      }
+
+      function getLeads() {
+        try {
+          return JSON.parse(safeGetStorage(STORAGE_KEYS.LEADS, "[]"));
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveLeads(leads) {
+        safeSetStorage(STORAGE_KEYS.LEADS, JSON.stringify(leads));
+      }
+
+      function formatarCelularWa(raw) {
+        const digits = (raw || "").replace(/\D/g, "");
+        if (!digits) return "";
+        return digits.startsWith("55") ? digits : "55" + digits;
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+      }
+
+      function renderCatalogo() {
+        const grid = document.getElementById("catalogo");
+        const selectPacote = document.getElementById("addPacote");
+        if (!grid || !selectPacote) return;
+
+        grid.innerHTML = "";
+        selectPacote.innerHTML = "";
+
+        PACOTES.forEach((item, idx) => {
+          const card = document.createElement("article");
+          card.className = item.tag ? "catalog-card featured" : "catalog-card";
+
+          const topDiv = document.createElement("div");
+          if (item.tag) {
+            const tagEl = document.createElement("div");
+            tagEl.className = "inline-block text-[11px] font-extrabold uppercase px-2.5 py-0.5 rounded-full mb-2";
+            tagEl.style.background = "rgba(251, 191, 36, 0.14)";
+            tagEl.style.color = "var(--gold)";
+            tagEl.style.border = "1px solid rgba(251, 191, 36, 0.35)";
+            tagEl.textContent = item.tag;
+            topDiv.appendChild(tagEl);
+          }
+
+          const titleEl = document.createElement("div");
+          titleEl.className = "text-2xl font-black text-white mb-1";
+          titleEl.textContent = item.qtd;
+
+          const descEl = document.createElement("div");
+          descEl.className = "text-xs sm:text-sm mb-4";
+          descEl.style.color = "var(--muted)";
+          descEl.textContent = item.desc;
+
+          topDiv.appendChild(titleEl);
+          topDiv.appendChild(descEl);
+
+          const bottomDiv = document.createElement("div");
+          const priceEl = document.createElement("div");
+          priceEl.className = "text-xl font-black mb-3";
+          priceEl.style.color = "var(--accent)";
+          priceEl.textContent = item.preco;
+
+          const btn = document.createElement("button");
+          btn.className = "btn-primary";
+          btn.textContent = "Quero este";
+          btn.addEventListener("click", () => abrirModalPedido(idx));
+
+          bottomDiv.appendChild(priceEl);
+          bottomDiv.appendChild(btn);
+
+          card.appendChild(topDiv);
+          card.appendChild(bottomDiv);
+          grid.appendChild(card);
+
+          const opt = document.createElement("option");
+          opt.value = String(idx);
+          opt.textContent = `${item.qtd} - ${item.preco}`;
+          selectPacote.appendChild(opt);
+        });
+      }
+
+      function fecharModais() {
+        ["pedidoOverlay", "passosOverlay", "loginOverlay", "adminOverlay", "confirmDeleteOverlay"].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.classList.remove("open");
+        });
+      }
+
+      function abrirModalPedido(idx) {
+        pacoteSelecionadoIdx = idx;
+        const item = PACOTES[idx];
+        document.getElementById("pedidoResumoPacote").textContent = `${item.qtd} — ${item.preco}`;
+        document.getElementById("pedidoErr").classList.add("hidden");
+        document.getElementById("clienteNomeCompleto").value = "";
+        document.getElementById("clienteNick").value = "";
+        document.getElementById("clienteCelular").value = "";
+        document.getElementById("clienteIndicacao").value = "";
+        document.getElementById("pedidoOverlay").classList.add("open");
+        setTimeout(() => document.getElementById("clienteNomeCompleto").focus(), 80);
+      }
+
+      function avancarParaPassoAPasso() {
+        const nomeCompleto = document.getElementById("clienteNomeCompleto").value.trim();
+        const nick = document.getElementById("clienteNick").value.trim();
+        const celularDigits = document.getElementById("clienteCelular").value.replace(/\D/g, "");
+        const indicacao = document.getElementById("clienteIndicacao").value.trim();
+
+        if (!nomeCompleto || !nick || celularDigits.length < 10) {
+          document.getElementById("pedidoErr").classList.remove("hidden");
+          return;
+        }
+
+        const item = PACOTES[pacoteSelecionadoIdx];
+        rascunhoPedido = {
+          id: Date.now(),
+          nomeCompleto,
+          nick,
+          whatsapp: formatarCelularWa(celularDigits),
+          indicacao,
+          pacote: item.qtd,
+          preco: item.preco,
+          valor: item.valor,
+          status: "novos",
+          data: new Date().toLocaleString("pt-BR")
+        };
+
+        document.getElementById("pedidoOverlay").classList.remove("open");
+        document.getElementById("passosOverlay").classList.add("open");
+      }
+
+      function enviarParaWhatsapp() {
+        if (!rascunhoPedido) return;
+
+        const leads = getLeads();
+        leads.unshift(rascunhoPedido);
+        saveLeads(leads);
+
+        const linhaIndicacao = rascunhoPedido.indicacao
+          ? `\nIndicado pelo nick: *${rascunhoPedido.indicacao}*`
+          : "";
+
+        const msg = encodeURIComponent(
+          `Salve! Quero mandar ver no pacote de *${rascunhoPedido.pacote}* (${rascunhoPedido.preco}).\n` +
+          `Nome completo: *${rascunhoPedido.nomeCompleto}*\n` +
+          `Nick no Roblox: *${rascunhoPedido.nick}*\n` +
+          `Celular: *${rascunhoPedido.whatsapp}*${linhaIndicacao}\n\n` +
+          `Vi os avisos: aviso quando pagar e aviso assim que os Robux caírem na conta.`
+        );
+
+        const url = `https://wa.me/${MEU_WHATSAPP}?text=${msg}`;
+        rascunhoPedido = null;
+        fecharModais();
+        window.open(url, "_blank", "noopener,noreferrer");
+      }
+
+      function abrirAcessoAdmin() {
+        try {
+          const sess = sessionStorage.getItem(STORAGE_KEYS.SESSION);
+          if (sess) {
+            mostrarPainelAdmin(JSON.parse(sess));
+            return;
+          }
+        } catch (e) {
+          // fallback para abrir tela de login
+        }
+        document.getElementById("loginErr").classList.add("hidden");
+        document.getElementById("loginOverlay").classList.add("open");
+      }
+
+      function fazerLogin() {
+        const u = document.getElementById("loginUser").value.trim();
+        const p = document.getElementById("loginPass").value;
+        const found = USUARIOS_ADM.find((x) => x.user === u && x.pass === p);
+
+        if (!found) {
+          document.getElementById("loginErr").classList.remove("hidden");
+          return;
+        }
+
+        try {
+          sessionStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify({ user: found.user, role: found.role }));
+        } catch (e) {
+          console.warn("Session storage indisponível:", e);
+        }
+
+        document.getElementById("loginUser").value = "";
+        document.getElementById("loginPass").value = "";
+        document.getElementById("loginOverlay").classList.remove("open");
+        mostrarPainelAdmin(found);
+      }
+
+      function sairAdmin() {
+        try {
+          sessionStorage.removeItem(STORAGE_KEYS.SESSION);
+        } catch (e) {}
+        fecharModais();
+      }
+
+      function mostrarPainelAdmin(sess) {
+        document.getElementById("loggedUserLabel").textContent = `Logado como: ${sess.user} (${sess.role})`;
+        document.getElementById("adminOverlay").classList.add("open");
+        renderAdmin();
+      }
+
+      function toggleAddBox() {
+        document.getElementById("addBox").classList.toggle("hidden");
+      }
+
+      function adicionarLeadManual() {
+        const nomeCompleto = document.getElementById("addNomeCompleto").value.trim() || "Cliente WhatsApp";
+        const nick = document.getElementById("addNick").value.trim() || "SemNick";
+        const wa = formatarCelularWa(document.getElementById("addWa").value);
+        const item = PACOTES[parseInt(document.getElementById("addPacote").value, 10)] || PACOTES[0];
+
+        const leads = getLeads();
+        leads.unshift({
+          id: Date.now(),
+          nomeCompleto,
+          nick,
+          whatsapp: wa,
+          indicacao: "",
+          pacote: item.qtd,
+          preco: item.preco,
+          valor: item.valor,
+          status: "novos",
+          data: new Date().toLocaleString("pt-BR")
+        });
+        saveLeads(leads);
+
+        document.getElementById("addNomeCompleto").value = "";
+        document.getElementById("addNick").value = "";
+        document.getElementById("addWa").value = "";
+        document.getElementById("addBox").classList.add("hidden");
+        abaAtual = "novos";
+        renderAdmin();
+      }
+
+      function moverLead(id, novoStatus) {
+        const leads = getLeads().map((l) => (l.id === id ? { ...l, status: novoStatus } : l));
+        saveLeads(leads);
+        renderAdmin();
+      }
+
+      function pedirConfirmacaoExclusao(id) {
+        leadParaExcluirId = id;
+        document.getElementById("confirmDeleteOverlay").classList.add("open");
+      }
+
+      function confirmarExclusao() {
+        if (leadParaExcluirId !== null) {
+          saveLeads(getLeads().filter((l) => l.id !== leadParaExcluirId));
+          leadParaExcluirId = null;
+        }
+        document.getElementById("confirmDeleteOverlay").classList.remove("open");
+        renderAdmin();
+      }
+
+      function contarIndicacoesPorNick(leads, nickAlvo) {
+        if (!nickAlvo) return 0;
+        const alvo = nickAlvo.toLowerCase();
+        return leads.filter((l) => (l.indicacao || "").toLowerCase() === alvo).length;
+      }
+
+      function renderAdmin() {
+        const leads = getLeads();
+        const visitas = parseInt(safeGetStorage(STORAGE_KEYS.VISITAS, "0"), 10);
+
+        const grupos = {
+          novos: leads.filter((l) => l.status === "novos"),
+          andamento: leads.filter((l) => l.status === "andamento"),
+          confirmacao: leads.filter((l) => l.status === "confirmacao"),
+          finalizados: leads.filter((l) => l.status === "finalizados")
+        };
+
+        document.getElementById("cnt-novos").textContent = String(grupos.novos.length);
+        document.getElementById("cnt-andamento").textContent = String(grupos.andamento.length);
+        document.getElementById("cnt-confirmacao").textContent = String(grupos.confirmacao.length);
+        document.getElementById("cnt-finalizados").textContent = String(grupos.finalizados.length);
+
+        document.querySelectorAll(".tab-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.tab === abaAtual);
         });
 
-        function renderizarCatalogo() {
-            const grid = document.getElementById('grid-produtos');
-            grid.innerHTML = produtos.map(p => `
-                <div class="bg-cardBg border ${p.destaque ? 'border-accentGreen/50 shadow-lg shadow-accentGreen/10' : 'border-zinc-800'} rounded-3xl p-6 flex flex-col justify-between relative group hover:border-zinc-700 transition">
-                    ${p.destaque ? '<span class="absolute -top-3 right-6 bg-accentGreen text-black font-black text-[10px] px-3 py-1 rounded-full uppercase tracking-wider">Mais Vendido</span>' : ''}
-                    ${p.especialCupom ? '<span class="absolute -top-3 right-6 bg-accentGold text-black font-black text-[10px] px-3 py-1 rounded-full uppercase tracking-wider">Cupom Cofre Valioso</span>' : ''}
-                    
-                    <div class="space-y-4">
-                        <div class="w-12 h-12 rounded-2xl bg-zinc-900 border border-zinc-800 flex items-center justify-center text-accentGreen group-hover:scale-110 transition">
-                            <i data-lucide="${p.icone}" class="w-6 h-6"></i>
-                        </div>
-                        <div>
-                            <h4 class="font-bold text-lg text-white">${p.nome}</h4>
-                            <div class="flex items-baseline gap-2 mt-1">
-                                <span class="text-2xl font-black text-accentGreen">${p.robux.toLocaleString()}</span>
-                                <span class="text-xs text-zinc-400 font-mono">Robux</span>
-                            </div>
-                        </div>
-                    </div>
+        const container = document.getElementById("tabContent");
+        container.innerHTML = "";
 
-                    <div class="pt-6 border-t border-zinc-800/80 mt-6 flex items-center justify-between">
-                        <div>
-                            <span class="text-[10px] text-zinc-500 uppercase tracking-wider block">Valor</span>
-                            <span class="text-lg font-black text-white">R$ ${p.preco.toFixed(2).replace('.', ',')}</span>
-                        </div>
-                        <button onclick="adicionarAoCarrinho(${p.id})" class="px-4 py-2.5 bg-zinc-800 hover:bg-accentGreen hover:text-black text-white font-bold text-xs rounded-xl transition flex items-center gap-1.5">
-                            <i data-lucide="shopping-cart" class="w-4 h-4"></i> Comprar
-                        </button>
-                    </div>
-                </div>
-            `).join('');
-            lucide.createIcons();
+        if (abaAtual === "resumo") {
+          const totalVendido = grupos.finalizados.reduce((acc, l) => acc + (Number(l.valor) || 0), 0);
+          container.innerHTML = `
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
+              <div class="stat-card">
+                <div class="text-xs mb-1" style="color:var(--muted);">Visitas no Catálogo</div>
+                <div class="text-2xl font-extrabold" style="color:var(--accent);">${visitas}</div>
+              </div>
+              <div class="stat-card">
+                <div class="text-xs mb-1" style="color:var(--muted);">Total de Pedidos</div>
+                <div class="text-2xl font-extrabold" style="color:var(--accent);">${leads.length}</div>
+              </div>
+              <div class="stat-card">
+                <div class="text-xs mb-1" style="color:var(--muted);">Pedidos Finalizados</div>
+                <div class="text-2xl font-extrabold" style="color:var(--accent);">${grupos.finalizados.length}</div>
+              </div>
+              <div class="stat-card">
+                <div class="text-xs mb-1" style="color:var(--muted);">Faturamento</div>
+                <div class="text-2xl font-extrabold" style="color:var(--gold);">R$ ${totalVendido.toFixed(2).replace(".", ",")}</div>
+              </div>
+            </div>
+            <div class="text-xs leading-relaxed" style="color:var(--muted);">
+              Regra de indicação: a cada <strong class="text-slate-100">3 pessoas</strong> que informarem o nick de um cliente, esse cliente ganha <strong class="text-slate-100">25 Robux</strong>.
+            </div>
+          `;
+          return;
         }
 
-        function adicionarAoCarrinho(id) {
-            const produto = produtos.find(p => p.id === id);
-            carrinho = [produto];
-            atualizarContadorCarrinho();
-            abrirCarrinho();
+        const lista = grupos[abaAtual] || [];
+        if (lista.length === 0) {
+          container.innerHTML = `<div class="text-center text-sm py-6" style="color:var(--muted);">Nenhum cliente nesta aba no momento.</div>`;
+          return;
         }
 
-        function atualizarContadorCarrinho() {
-            document.getElementById('cart-count').innerText = carrinho.length;
+        lista.forEach((l) => {
+          const numeroWa = l.whatsapp || MEU_WHATSAPP;
+          const msgWa = encodeURIComponent(`Salve ${l.nomeCompleto}! Sobre seu pedido de *${l.pacote}* (${l.preco}) pro nick *${l.nick}*:`);
+          const waLink = `https://wa.me/${numeroWa}?text=${msgWa}`;
+          const qtdIndicacoes = contarIndicacoesPorNick(leads, l.nick);
+          const bonusRobux = Math.floor(qtdIndicacoes / 3) * 25;
+
+          const card = document.createElement("div");
+          card.className = "lead-card";
+
+          const info = document.createElement("div");
+          info.className = "space-y-1";
+          info.innerHTML = `
+            <strong class="text-sm sm:text-base block">${escapeHtml(l.nomeCompleto)} — Nick: ${escapeHtml(l.nick)} (${escapeHtml(l.pacote)} • ${escapeHtml(l.preco)})</strong>
+            <span class="text-xs block" style="color:var(--muted);">Celular: ${escapeHtml(l.whatsapp || "Não informado")} • Data: ${escapeHtml(l.data)}</span>
+            <span class="text-xs block" style="color:var(--muted);">
+              Indicações recebidas pelo nick: <strong class="text-slate-100">${qtdIndicacoes}</strong>
+              (Bônus acumulado: <strong style="color:var(--gold);">${bonusRobux} Robux</strong>)
+              ${l.indicacao ? ` • Veio por: <strong class="text-slate-100">${escapeHtml(l.indicacao)}</strong>` : ""}
+            </span>
+          `;
+
+          const actions = document.createElement("div");
+          actions.className = "flex flex-wrap items-center gap-1.5";
+
+          const waBtn = document.createElement("a");
+          waBtn.className = "btn-wa";
+          waBtn.href = waLink;
+          waBtn.target = "_blank";
+          waBtn.rel = "noopener noreferrer";
+          waBtn.textContent = "WhatsApp";
+          actions.appendChild(waBtn);
+
+          if (abaAtual === "novos") {
+            const moveBtn = document.createElement("button");
+            moveBtn.className = "btn-sec";
+            moveBtn.textContent = "→ Andamento (Pix)";
+            moveBtn.addEventListener("click", () => moverLead(l.id, "andamento"));
+            actions.appendChild(moveBtn);
+          } else if (abaAtual === "andamento") {
+            const moveBtn = document.createElement("button");
+            moveBtn.className = "btn-sec";
+            moveBtn.textContent = "→ Aguard. Confirmação";
+            moveBtn.addEventListener("click", () => moverLead(l.id, "confirmacao"));
+            actions.appendChild(moveBtn);
+          } else if (abaAtual === "confirmacao") {
+            const moveBtn = document.createElement("button");
+            moveBtn.className = "btn-sec";
+            moveBtn.textContent = "→ Finalizar";
+            moveBtn.addEventListener("click", () => moverLead(l.id, "finalizados"));
+            actions.appendChild(moveBtn);
+          }
+
+          const delBtn = document.createElement("button");
+          delBtn.className = "btn-del";
+          delBtn.textContent = "✕";
+          delBtn.title = "Excluir pedido";
+          delBtn.addEventListener("click", () => pedirConfirmacaoExclusao(l.id));
+          actions.appendChild(delBtn);
+
+          card.appendChild(info);
+          card.appendChild(actions);
+          container.appendChild(card);
+        });
+      }
+
+      document.getElementById("btnOpenAdmin").addEventListener("click", abrirAcessoAdmin);
+      document.getElementById("btnCancelarPedido").addEventListener("click", fecharModais);
+      document.getElementById("btnFecharPassos").addEventListener("click", fecharModais);
+      document.getElementById("btnFecharLogin").addEventListener("click", fecharModais);
+      document.getElementById("btnAvancarPassos").addEventListener("click", avancarParaPassoAPasso);
+      document.getElementById("btnEnviarWhatsapp").addEventListener("click", enviarParaWhatsapp);
+      document.getElementById("btnFazerLogin").addEventListener("click", fazerLogin);
+      document.getElementById("btnSairAdmin").addEventListener("click", sairAdmin);
+      document.getElementById("btnToggleAddBox").addEventListener("click", toggleAddBox);
+      document.getElementById("btnSalvarManual").addEventListener("click", adicionarLeadManual);
+      document.getElementById("btnCancelDelete").addEventListener("click", () => {
+        leadParaExcluirId = null;
+        document.getElementById("confirmDeleteOverlay").classList.remove("open");
+      });
+      document.getElementById("btnConfirmDelete").addEventListener("click", confirmarExclusao);
+
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          abaAtual = btn.dataset.tab;
+          renderAdmin();
+        });
+      });
+
+      document.getElementById("loginPass").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") fazerLogin();
+      });
+
+      function init() {
+        registrarVisita();
+        renderCatalogo();
+        if (window.location.hash === "#admin") {
+          abrirAcessoAdmin();
         }
+      }
 
-        // MINIGAME DO COFRE (3 TENTATIVAS)
-        function abrirMinigame() {
-            tentativaAtual = 1;
-            document.getElementById('num-tentativa').innerText = tentativaAtual;
-            document.getElementById('msg-minigame').innerText = '';
-            document.getElementById('display-digitos').innerHTML = `
-                <span class="w-12 h-14 bg-zinc-900 border border-zinc-700 rounded-xl flex items-center justify-center text-2xl font-mono font-black text-accentGold">?</span>
-                <span class="w-12 h-14 bg-zinc-900 border border-zinc-700 rounded-xl flex items-center justify-center text-2xl font-mono font-black text-accentGold">?</span>
-                <span class="w-12 h-14 bg-zinc-900 border border-zinc-700 rounded-xl flex items-center justify-center text-2xl font-mono font-black text-accentGold">?</span>
-            `;
-            document.getElementById('modal-minigame').classList.remove('hidden');
-            document.getElementById('modal-minigame').classList.add('flex');
-        }
-
-        function fecharMinigame() {
-            document.getElementById('modal-minigame').classList.remove('flex');
-            document.getElementById('modal-minigame').classList.add('hidden');
-        }
-
-        function chutarDigito(digito) {
-            const msg = document.getElementById('msg-minigame');
-            if (tentativaAtual === 1) {
-                tentativaAtual = 2;
-                document.getElementById('num-tentativa').innerText = tentativaAtual;
-                msg.innerText = "❌ Senha incorreta! Restam 2 tentativas.";
-                msg.className = "text-xs text-center text-red-400 font-bold";
-            } else if (tentativaAtual === 2) {
-                tentativaAtual = 3;
-                document.getElementById('num-tentativa').innerText = tentativaAtual;
-                msg.innerText = "⚠️ Quase lá! Última tentativa restante...";
-                msg.className = "text-xs text-center text-amber-400 font-bold";
-            } else {
-                document.getElementById('display-digitos').innerHTML = `
-                    <span class="w-12 h-14 bg-emerald-950 border border-accentGreen rounded-xl flex items-center justify-center text-2xl font-mono font-black text-accentGreen">5</span>
-                    <span class="w-12 h-14 bg-emerald-950 border border-accentGreen rounded-xl flex items-center justify-center text-2xl font-mono font-black text-accentGreen">0</span>
-                    <span class="w-12 h-14 bg-emerald-950 border border-accentGreen rounded-xl flex items-center justify-center text-2xl font-mono font-black text-accentGreen">0</span>
-                `;
-                msg.innerHTML = `<span class="text-accentGreen font-bold text-sm">🎉 PARABÉNS! Cofre Aberto! Cupom <code class="bg-zinc-800 px-2 py-1 rounded text-accentGold font-mono">COFRE500</code> liberado!</span>`;
-                cupomAplicado = { codigo: 'COFRE500', descontoPreco: 100.00 };
-                confetti({ particleCount: 120, spread: 70, origin: { y: 0.6 } });
-                setTimeout(() => {
-                    fecharMinigame();
-                    abrirCarrinho();
-                }, 2500);
-            }
-        }
-
-        // CARRINHO E CHECKOUT
-        function abrirCarrinho() {
-            renderizarConteudoCarrinho();
-            document.getElementById('modal-carrinho').classList.remove('hidden');
-            document.getElementById('modal-carrinho').classList.add('flex');
-        }
-
-        function fecharCarrinho() {
-            document.getElementById('modal-carrinho').classList.remove('flex');
-            document.getElementById('modal-carrinho').classList.add('hidden');
-        }
-
-        function renderizarConteudoCarrinho() {
-            const container = document.getElementById('conteudo-carrinho');
-            if (carrinho.length === 0) {
-                container.innerHTML = `<div class="text-center py-8 text-zinc-500 text-sm">Seu carrinho está vazio.</div>`;
-                return;
-            }
-
-            const p = carrinho[0];
-            let precoFinal = p.preco;
-            let descontoAplicadoStr = '';
-
-            if (cupomAplicado && p.robux === 10500) {
-                precoFinal = 100.00;
-                descontoAplicadoStr = `<div class="text-xs text-accentGreen font-bold mt-1">✔ Cupom ${cupomAplicado.codigo} aplicado (R$ 500,00 por R$ 100,00)</div>`;
-            }
-
-            container.innerHTML = `
-                <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-4 space-y-3">
-                    <div class="flex justify-between items-center">
-                        <div>
-                            <h4 class="font-bold text-white text-sm">${p.nome}</h4>
-                            <span class="text-xs text-accentGreen font-mono font-bold">${p.robux.toLocaleString()} Robux</span>
-                        </div>
-                        <span class="text-lg font-black text-white">R$ ${precoFinal.toFixed(2).replace('.', ',')}</span>
-                    </div>
-                    ${descontoAplicadoStr}
-                </div>
-
-                <div class="space-y-3 pt-2">
-                    <div>
-                        <label class="block text-xs font-semibold text-zinc-400 mb-1">Seu Nick no Roblox (@usuario)</label>
-                        <input type="text" id="roblox-nick" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-accentGreen font-mono" placeholder="Ex: PlayerRoblox123">
-                    </div>
-
-                    ${!cupomAplicado ? `
-                    <div class="flex gap-2">
-                        <input type="text" id="input-cupom" class="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2.5 text-xs text-white uppercase font-mono" placeholder="Possui cupom?">
-                        <button onclick="aplicarCupomManual()" class="px-4 py-2.5 bg-zinc-800 hover:bg-zinc-700 text-white font-bold text-xs rounded-xl transition">Aplicar</button>
-                    </div>` : ''}
-
-                    <button onclick="solicitarPixAdmin(${p.robux}, ${precoFinal})" class="w-full py-4 bg-accentGreen text-black font-black text-sm rounded-xl hover:bg-emerald-400 transition shadow-lg shadow-accentGreen/20 flex items-center justify-center gap-2">
-                        <i data-lucide="qr-code" class="w-5 h-5"></i> Solicitar Pagamento PIX
-                    </button>
-                </div>
-            `;
-            lucide.createIcons();
-        }
-
-        function aplicarCupomManual() {
-            const val = document.getElementById('input-cupom').value.trim().toUpperCase();
-            if (val === 'COFRE500' && carrinho[0].robux === 10500) {
-                cupomAplicado = { codigo: 'COFRE500' };
-                renderizarConteudoCarrinho();
-            } else {
-                alert('Cupom inválido ou aplicável apenas ao Pacote Master (R$ 500 / 10.500 Robux).');
-            }
-        }
-
-        // SOLICITAR PIX (Envia para a Fila do Admin)
-        function solicitarPixAdmin(robux, valor) {
-            const nick = document.getElementById('roblox-nick').value.trim();
-            if (!nick) {
-                alert('Por favor, informe seu nick do Roblox!');
-                return;
-            }
-
-            const pedidoId = 'Q666-' + Math.floor(100000 + Math.random() * 900000);
-            const novoPedido = {
-                id: pedidoId,
-                nick: nick,
-                robux: robux,
-                valor: valor,
-                status: 'AGUARDANDO_PIX',
-                pixCopiaECola: '',
-                data: new Date().toLocaleTimeString()
-            };
-
-            let pedidosFila = JSON.parse(localStorage.getItem('robux_fila_pedidos')) || [];
-            pedidosFila.push(novoPedido);
-            localStorage.setItem('robux_fila_pedidos', JSON.stringify(pedidosFila));
-
-            // Exibir tela de espera para o cliente
-            const container = document.getElementById('conteudo-carrinho');
-            container.innerHTML = `
-                <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-6 text-center space-y-4">
-                    <div class="w-12 h-12 bg-amber-500/10 border border-amber-500/30 rounded-full flex items-center justify-center text-amber-400 mx-auto animate-pulse">
-                        <i data-lucide="clock" class="w-6 h-6"></i>
-                    </div>
-                    <div>
-                        <h4 class="font-bold text-white text-base">Aguardando Liberação do PIX</h4>
-                        <p class="text-xs text-zinc-400 mt-1">O atendente na plataforma Q666 está gerando o seu código PIX Copia e Cola. Aguarde nesta tela...</p>
-                    </div>
-                    <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-3 font-mono text-xs text-zinc-300">
-                        Pedido: <span class="text-accentGreen font-bold">${pedidoId}</span><br>
-                        Nick: <span class="text-white font-bold">@${nick}</span>
-                    </div>
-                    <div id="status-pix-cliente">
-                        <div class="text-xs text-amber-400 font-bold animate-pulse">Conectado à fila Q666...</div>
-                    </div>
-                </div>
-            `;
-            lucide.createIcons();
-
-            iniciarChecagemStatusCliente(pedidoId);
-        }
-
-        function iniciarChecagemStatusCliente(pedidoId) {
-            const timer = setInterval(() => {
-                let fila = JSON.parse(localStorage.getItem('robux_fila_pedidos')) || [];
-                let pedido = fila.find(p => p.id === pedidoId);
-                
-                // Se o pedido foi removido da fila ou concluído pelo admin
-                if (!pedido) {
-                    clearInterval(timer);
-                    return;
-                }
-
-                if (pedido.status === 'PIX_ENVIADO') {
-                    clearInterval(timer);
-                    const divCliente = document.getElementById('status-pix-cliente');
-                    if (divCliente) {
-                        divCliente.innerHTML = `
-                            <div class="space-y-3 text-left pt-2">
-                                <p class="text-xs text-accentGreen font-bold text-center">✔ PIX Liberado com Sucesso!</p>
-                                
-                                <!-- QR CODE GERADO PELO ADMIN -->
-                                <div id="qrcode-container" class="bg-white p-3 rounded-2xl w-48 h-48 mx-auto flex items-center justify-center"></div>
-
-                                <div class="space-y-1">
-                                    <label class="text-[10px] text-zinc-400">PIX Copia e Cola:</label>
-                                    <textarea readonly class="w-full bg-zinc-900 border border-zinc-700 rounded-xl p-2 text-xs font-mono text-white h-20 select-all">${pedido.pixCopiaECola}</textarea>
-                                </div>
-                                <button onclick="copiarPix('${pedido.pixCopiaECola}')" class="w-full py-3 bg-accentGreen text-black font-black text-xs rounded-xl">Copiar Chave PIX</button>
-                                <a href="https://wa.me/5511999999999?text=Olá! Fiz o pedido ${pedido.id} para o nick @${pedido.nick} e paguei via PIX. Segue comprovante:" target="_blank" class="block text-center py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl transition">Enviar Comprovante no WhatsApp</a>
-                            </div>
-                        `;
-                        lucide.createIcons();
-
-                        // Renderiza o QR Code com o código enviado pelo Admin
-                        new QRCode(document.getElementById("qrcode-container"), {
-                            text: pedido.pixCopiaECola,
-                            width: 160,
-                            height: 160,
-                            colorDark: "#000000",
-                            colorLight: "#ffffff",
-                            correctLevel: QRCode.CorrectLevel.M
-                        });
-                    }
-                }
-            }, 2000);
-        }
-
-        function copiarPix(texto) {
-            navigator.clipboard.writeText(texto);
-            alert('Chave PIX Copia e Cola copiada com sucesso!');
-        }
-
-        // PAINEL ADMINISTRATIVO E ÁUDIO DE ALERTA ("MAIS UM TROUXA")
-        let totalPedidosAnterior = 0;
-
-        function abrirModalAdmin() {
-            document.getElementById('admin-user').value = '';
-            document.getElementById('admin-pass').value = '';
-            document.getElementById('modal-admin-login').classList.remove('hidden');
-            document.getElementById('modal-admin-login').classList.add('flex');
-        }
-
-        function fecharModalAdminLogin() {
-            document.getElementById('modal-admin-login').classList.remove('flex');
-            document.getElementById('modal-admin-login').classList.add('hidden');
-        }
-
-        function fazerLoginAdmin(e) {
-            e.preventDefault();
-            const u = document.getElementById('admin-user').value;
-            const p = document.getElementById('admin-pass').value;
-
-            if (u === 'admin' && p === 'robux2026') {
-                fecharModalAdminLogin();
-                abrirPainelAdmin();
-            } else {
-                alert('Usuário ou senha incorretos.');
-            }
-        }
-
-        function abrirPainelAdmin() {
-            document.getElementById('modal-admin-painel').classList.remove('hidden');
-            document.getElementById('modal-admin-painel').classList.add('flex');
-            renderizarFilaAdmin();
-            
-            // Loop de monitoramento de novos clientes na fila
-            window.adminInterval = setInterval(() => {
-                let pedidosFila = JSON.parse(localStorage.getItem('robux_fila_pedidos')) || [];
-                renderizarFilaAdmin();
-                
-                // Se entrou cliente novo, toca o som falado
-                if (pedidosFila.length > totalPedidosAnterior) {
-                    tocarAlertaTrouxa();
-                    totalPedidosAnterior = pedidosFila.length;
-                } else if (pedidosFila.length < totalPedidosAnterior) {
-                    totalPedidosAnterior = pedidosFila.length;
-                }
-            }, 2000);
-        }
-
-        function fecharPainelAdmin() {
-            clearInterval(window.adminInterval);
-            document.getElementById('modal-admin-painel').classList.remove('flex');
-            document.getElementById('modal-admin-painel').classList.add('hidden');
-        }
-
-        function tocarAlertaTrouxa() {
-            if ('speechSynthesis' in window) {
-                const utterance = new SpeechSynthesisUtterance("Mais um trouxa, mais um trouxa!");
-                utterance.lang = 'pt-BR';
-                utterance.rate = 1.0;
-                window.speechSynthesis.speak(utterance);
-            }
-        }
-
-        function renderizarFilaAdmin() {
-            let pedidosFila = JSON.parse(localStorage.getItem('robux_fila_pedidos')) || [];
-            document.getElementById('contador-fila').innerText = pedidosFila.length;
-            const lista = document.getElementById('lista-fila-admin');
-
-            if (pedidosFila.length === 0) {
-                lista.innerHTML = `<div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-6 text-center text-zinc-500 text-xs">Nenhum cliente aguardando no momento.</div>`;
-                return;
-            }
-
-            lista.innerHTML = pedidosFila.map((p, index) => `
-                <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-                    <div class="space-y-1">
-                        <div class="flex items-center gap-2">
-                            <span class="font-bold text-white text-sm">${p.id}</span>
-                            <span class="px-2 py-0.5 bg-zinc-800 text-accentGreen rounded font-mono text-[10px]">${p.robux.toLocaleString()} Robux</span>
-                            <span class="text-xs text-zinc-400">R$ ${p.valor.toFixed(2).replace('.', ',')}</span>
-                        </div>
-                        <p class="text-xs text-zinc-300 font-mono">Nick: <strong class="text-white">@${p.nick}</strong> • ${p.data}</p>
-                        <span class="text-[10px] ${p.status === 'PIX_ENVIADO' ? 'text-accentGreen' : 'text-amber-400'} font-bold">Status: ${p.status}</span>
-                    </div>
-
-                    <div class="w-full md:w-auto flex flex-col gap-2">
-                        <input type="text" id="input-pix-${index}" placeholder="Cole o Pix Copia e Cola da Q666 aqui..." value="${p.pixCopiaECola || ''}" class="bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white font-mono w-full md:w-80">
-                        <div class="flex gap-2">
-                            <button onclick="enviarPixCliente(${index})" class="flex-1 py-2.5 px-4 bg-accentGreen text-black font-black text-xs rounded-xl hover:bg-emerald-400 transition">Enviar PIX ao Cliente</button>
-                            <button onclick="removerPedidoAdmin(${index})" class="py-2.5 px-3 bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 font-bold text-xs rounded-xl transition" title="Remover da Fila">Concluir</button>
-                        </div>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        function enviarPixCliente(index) {
-            const inputVal = document.getElementById(`input-pix-${index}`).value.trim();
-            if (!inputVal) {
-                alert('Insira o código PIX Copia e Cola gerado na plataforma Q666.');
-                return;
-            }
-
-            let pedidosFila = JSON.parse(localStorage.getItem('robux_fila_pedidos')) || [];
-            pedidosFila[index].pixCopiaECola = inputVal;
-            pedidosFila[index].status = 'PIX_ENVIADO';
-            localStorage.setItem('robux_fila_pedidos', JSON.stringify(pedidosFila));
-            renderizarFilaAdmin();
-            alert('PIX enviado com sucesso para a tela do cliente!');
-        }
-
-        function removerPedidoAdmin(index) {
-            let pedidosFila = JSON.parse(localStorage.getItem('robux_fila_pedidos')) || [];
-            pedidosFila.splice(index, 1);
-            localStorage.setItem('robux_fila_pedidos', JSON.stringify(pedidosFila));
-            totalPedidosAnterior = pedidosFila.length;
-            renderizarFilaAdmin();
-        }
-
-        function limparFilaAdmin() {
-            if (confirm('Deseja limpar todos os pedidos da fila?')) {
-                localStorage.removeItem('robux_fila_pedidos');
-                totalPedidosAnterior = 0;
-                renderizarFilaAdmin();
-            }
-        }
-
-        function voltarHome() {
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-    </script>
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", init);
+      } else {
+        init();
+      }
+    })();
+  </script>
 </body>
 </html>
