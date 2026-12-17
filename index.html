@@ -178,6 +178,64 @@
       cursor: pointer;
     }
 
+    /* Botões de status de cor do lead: Vermelho, Amarelo e Verde */
+    .status-btn {
+      border-radius: 9px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease, box-shadow 0.15s ease;
+      opacity: 0.55;
+      border: 1px solid transparent;
+    }
+
+    .status-btn:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+    }
+
+    .status-btn.active {
+      opacity: 1;
+      transform: scale(1.03);
+    }
+
+    .status-red {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.45);
+    }
+
+    .status-red.active {
+      background: #ef4444;
+      color: #ffffff;
+      box-shadow: 0 0 14px rgba(239, 68, 68, 0.45);
+    }
+
+    .status-yellow {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fde68a;
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+
+    .status-yellow.active {
+      background: #f59e0b;
+      color: #1c1917;
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.45);
+    }
+
+    .status-green {
+      background: rgba(34, 197, 94, 0.16);
+      color: #86efac;
+      border-color: rgba(34, 197, 94, 0.45);
+    }
+
+    .status-green.active {
+      background: #22c55e;
+      color: #052e16;
+      box-shadow: 0 0 14px rgba(34, 197, 94, 0.45);
+    }
+
     .steps-box {
       background: linear-gradient(180deg, var(--card) 0%, #0a101d 100%);
       border: 1px solid var(--border);
@@ -306,14 +364,19 @@
     .lead-card {
       background-color: var(--card-2);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 14px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
       display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .obs-box {
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
     }
   </style>
 </head>
@@ -436,32 +499,32 @@
         <div>
           <strong class="text-lg block">Gerenciador de Leads</strong>
           <div class="text-xs" style="color: var(--muted);" id="loggedUserLabel"></div>
+      <!-- Caixa de Novo Pedido Manual por Colagem da Mensagem do WhatsApp -->
+      <div id="addBox" class="hidden rounded-xl p-4 mb-4" style="background-color: var(--bg); border: 1px dashed #334155;">
+        <div class="text-xs font-extrabold mb-1.5" style="color: var(--accent);">
+          Colar mensagem automática do WhatsApp
         </div>
-        <div class="flex gap-2">
-          <button class="btn-sec" id="btnToggleAddBox">+ Novo Pedido</button>
-          <button class="btn-sec" id="btnSairAdmin">Sair</button>
+        <p class="text-xs mb-2.5" style="color: var(--muted);">
+          Copie a mensagem que o cliente mandou no WhatsApp e cole aqui embaixo. O sistema puxa pacote, preço, nome, nick, celular e indicação automaticamente.
+        </p>
+        <div id="pasteErr" class="hidden text-xs mb-2.5 p-2 rounded-lg" style="color: var(--danger); background: rgba(248,113,113,0.1); border: 1px solid rgba(248,113,113,0.3);">
+          Cole a mensagem do cliente antes de adicionar o pedido.
         </div>
+        <textarea
+          id="pasteMsgInput"
+          rows="4"
+          class="form-input !mb-2.5 resize-y"
+          placeholder='Ex: Salve! Quero mandar ver no pacote de 100 Robux (R$ 13,00). Nome completo: Sônia E. Menezes. Nick do Roblox: Eu Sou Foda 10. Celular: 5511999999999'
+        ></textarea>
+        <button class="btn-primary !py-2.5" id="btnSalvarManual">Adicionar pedido</button>
       </div>
 
-      <!-- Caixa de Novo Pedido Manual -->
-      <div id="addBox" class="hidden rounded-xl p-3.5 mb-4" style="background-color: var(--bg); border: 1px dashed #334155;">
-        <div class="text-xs font-bold mb-2.5">Adicionar pedido manual</div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2">
-          <input type="text" id="addNomeCompleto" class="form-input !mb-0" placeholder="Nome completo" />
-          <input type="text" id="addNick" class="form-input !mb-0" placeholder="Nick do Roblox" />
-          <input type="text" id="addWa" class="form-input !mb-0" placeholder="Celular (11999999999)" />
-          <select id="addPacote" class="form-input !mb-0"></select>
-        </div>
-        <button class="btn-primary mt-2.5 !py-2.5" id="btnSalvarManual">Salvar na aba Novos</button>
-      </div>
-
-      <!-- Abas do Painel -->
+      <!-- Abas do Painel (sem contador de visitas) -->
       <div class="flex gap-2 overflow-x-auto pb-2 mb-4 border-b" style="border-color: var(--border);" id="adminTabs">
-        <button class="tab-btn active" data-tab="resumo">📊 Visitas &amp; Resumo</button>
-        <button class="tab-btn" data-tab="novos">🆕 Novos (<span id="cnt-novos">0</span>)</button>
-        <button class="tab-btn" data-tab="andamento">⏳ Andamento / Pix (<span id="cnt-andamento">0</span>)</button>
-        <button class="tab-btn" data-tab="confirmacao">🔎 Aguard. Confirmação (<span id="cnt-confirmacao">0</span>)</button>
-        <button class="tab-btn" data-tab="finalizados">✅ Finalizados (<span id="cnt-finalizados">0</span>)</button>
+        <button class="tab-btn active" data-tab="todos">📋 Todos (<span id="cnt-todos">0</span>)</button>
+        <button class="tab-btn" data-tab="red">🔴 Aguard. Pagamento (<span id="cnt-red">0</span>)</button>
+        <button class="tab-btn" data-tab="yellow">🟡 Aguard. Robux (<span id="cnt-yellow">0</span>)</button>
+        <button class="tab-btn" data-tab="green">🟢 Finalizados (<span id="cnt-green">0</span>)</button>
       </div>
 
       <!-- Conteúdo dinâmico da aba -->
@@ -502,15 +565,20 @@
       ];
 
       const STORAGE_KEYS = {
-        VISITAS: "robux_visitas_v1",
         LEADS: "robux_leads_v1",
         SESSION: "robux_adm_session_v1"
       };
 
-      let abaAtual = "resumo";
+      // Remove qualquer chave antiga de visitas se existir no navegador
+      try {
+        localStorage.removeItem("robux_visitas_v1");
+      } catch (e) {}
+
+      let abaAtual = "todos";
       let pacoteSelecionadoIdx = null;
       let rascunhoPedido = null;
       let leadParaExcluirId = null;
+      let editandoObsId = null;
 
       function safeGetStorage(key, fallback) {
         try {
@@ -527,11 +595,6 @@
         } catch (e) {
           console.warn("Armazenamento local indisponível:", e);
         }
-      }
-
-      function registrarVisita() {
-        const v = parseInt(safeGetStorage(STORAGE_KEYS.VISITAS, "0"), 10) + 1;
-        safeSetStorage(STORAGE_KEYS.VISITAS, String(v));
       }
 
       function getLeads() {
@@ -563,11 +626,9 @@
 
       function renderCatalogo() {
         const grid = document.getElementById("catalogo");
-        const selectPacote = document.getElementById("addPacote");
-        if (!grid || !selectPacote) return;
+        if (!grid) return;
 
         grid.innerHTML = "";
-        selectPacote.innerHTML = "";
 
         PACOTES.forEach((item, idx) => {
           const card = document.createElement("article");
@@ -613,11 +674,6 @@
           card.appendChild(topDiv);
           card.appendChild(bottomDiv);
           grid.appendChild(card);
-
-          const opt = document.createElement("option");
-          opt.value = String(idx);
-          opt.textContent = `${item.qtd} - ${item.preco}`;
-          selectPacote.appendChild(opt);
         });
       }
 
@@ -662,7 +718,8 @@
           pacote: item.qtd,
           preco: item.preco,
           valor: item.valor,
-          status: "novos",
+          corStatus: "red",
+          obs: "",
           data: new Date().toLocaleString("pt-BR")
         };
 
@@ -745,41 +802,131 @@
       }
 
       function toggleAddBox() {
-        document.getElementById("addBox").classList.toggle("hidden");
+        const box = document.getElementById("addBox");
+        box.classList.toggle("hidden");
+        if (!box.classList.contains("hidden")) {
+          document.getElementById("pasteErr").classList.add("hidden");
+          setTimeout(() => document.getElementById("pasteMsgInput").focus(), 60);
+        }
+      }
+
+      // Extrai dados da mensagem automática colada diretamente do WhatsApp
+      function parseMensagemWhatsapp(texto) {
+        const limpo = String(texto || "").replace(/\*/g, "").trim();
+
+        // Pacote (ex: "pacote de 100 Robux" ou "1.000 Robux")
+        const pacoteMatch = limpo.match(/pacote\s+de\s+([0-9.]+\s*robux)/i) || limpo.match(/([0-9.]+\s*robux)/i);
+        const pacoteEncontrado = pacoteMatch ? pacoteMatch[1].replace(/\s+/g, " ").trim() : "";
+
+        // Preço (ex: "R$ 13,00" ou "13 reais")
+        const precoReaisMatch = limpo.match(/R\$\s*([0-9]+(?:[.,][0-9]{1,2})?)/i);
+        const precoTextoMatch = limpo.match(/([0-9]+(?:[.,][0-9]{1,2})?)\s*reais/i);
+        let precoFormatado = "";
+        let valorNumerico = 0;
+
+        if (precoReaisMatch) {
+          const rawNum = precoReaisMatch[1].replace(",", ".");
+          valorNumerico = parseFloat(rawNum) || 0;
+          precoFormatado = `R$ ${valorNumerico.toFixed(2).replace(".", ",")}`;
+        } else if (precoTextoMatch) {
+          const rawNum = precoTextoMatch[1].replace(",", ".");
+          valorNumerico = parseFloat(rawNum) || 0;
+          precoFormatado = `R$ ${valorNumerico.toFixed(2).replace(".", ",")}`;
+        }
+
+        // Casa pacote com tabela padrão se um dos lados veio incompleto
+        const pacoteCatalogo = PACOTES.find((p) => {
+          const qtdNorm = p.qtd.toLowerCase().replace(/\./g, "");
+          const encNorm = pacoteEncontrado.toLowerCase().replace(/\./g, "");
+          return (encNorm && qtdNorm === encNorm) || (valorNumerico > 0 && p.valor === valorNumerico);
+        });
+
+        const pacoteFinal = pacoteCatalogo ? pacoteCatalogo.qtd : (pacoteEncontrado || "Pacote Robux");
+        const precoFinal = pacoteCatalogo ? pacoteCatalogo.preco : (precoFormatado || "A combinar");
+        const valorFinal = pacoteCatalogo ? pacoteCatalogo.valor : valorNumerico;
+
+        // Nome completo (para antes de "Nick do Roblox", "Celular", "Indicado" ou quebra de linha)
+        const nomeMatch = limpo.match(/nome\s*completo\s*[:\-]?\s*([^\n]+?)(?=(?:\.\s*(?:nick|celular|indicad|vi os avisos)|$|\n))/i);
+        const nomeCompleto = nomeMatch ? nomeMatch[1].replace(/\.+$/, "").trim() : "Cliente WhatsApp";
+
+        // Nick do Roblox
+        const nickMatch = limpo.match(/(?:nick\s*(?:do\s*roblox)?|roblox)\s*[:\-]?\s*([^\n]+?)(?=(?:\.\s*(?:celular|indicad|vi os avisos)|$|\n))/i);
+        const nick = nickMatch ? nickMatch[1].replace(/\.+$/, "").trim() : "SemNick";
+
+        // Celular (pega sequência numérica após "celular" ou após "Celular:" até o fim da linha/frase)
+        const celTrechoMatch = limpo.match(/celular\s*[:\-]?\s*([^\n]+?)(?=(?:\.\s*(?:indicad|vi os avisos)|$|\n))/i);
+        const celDigits = celTrechoMatch
+          ? celTrechoMatch[1].replace(/\D/g, "")
+          : "";
+        const whatsapp = formatarCelularWa(celDigits);
+
+        // Indicação opcional
+        const indMatch = limpo.match(/indicad[oa]\s*(?:pelo\s*nick)?\s*[:\-]?\s*([^\n]+?)(?=(?:\.\s*(?:vi os avisos)|$|\n))/i);
+        const indicacao = indMatch ? indMatch[1].replace(/\.+$/, "").trim() : "";
+
+        return {
+          nomeCompleto,
+          nick,
+          whatsapp,
+          indicacao,
+          pacote: pacoteFinal,
+          preco: precoFinal,
+          valor: valorFinal
+        };
       }
 
       function adicionarLeadManual() {
-        const nomeCompleto = document.getElementById("addNomeCompleto").value.trim() || "Cliente WhatsApp";
-        const nick = document.getElementById("addNick").value.trim() || "SemNick";
-        const wa = formatarCelularWa(document.getElementById("addWa").value);
-        const item = PACOTES[parseInt(document.getElementById("addPacote").value, 10)] || PACOTES[0];
+        const textarea = document.getElementById("pasteMsgInput");
+        const texto = textarea.value.trim();
+
+        if (!texto) {
+          document.getElementById("pasteErr").classList.remove("hidden");
+          textarea.focus();
+          return;
+        }
+
+        document.getElementById("pasteErr").classList.add("hidden");
+        const parsed = parseMensagemWhatsapp(texto);
 
         const leads = getLeads();
         leads.unshift({
           id: Date.now(),
-          nomeCompleto,
-          nick,
-          whatsapp: wa,
-          indicacao: "",
-          pacote: item.qtd,
-          preco: item.preco,
-          valor: item.valor,
-          status: "novos",
+          ...parsed,
+          corStatus: "red",
+          obs: "",
           data: new Date().toLocaleString("pt-BR")
         });
         saveLeads(leads);
 
-        document.getElementById("addNomeCompleto").value = "";
-        document.getElementById("addNick").value = "";
-        document.getElementById("addWa").value = "";
+        textarea.value = "";
         document.getElementById("addBox").classList.add("hidden");
-        abaAtual = "novos";
         renderAdmin();
       }
 
-      function moverLead(id, novoStatus) {
-        const leads = getLeads().map((l) => (l.id === id ? { ...l, status: novoStatus } : l));
+      function definirCorStatus(id, novaCor) {
+        const leads = getLeads().map((l) => (l.id === id ? { ...l, corStatus: novaCor } : l));
         saveLeads(leads);
+        renderAdmin();
+      }
+
+      function alternarEditorObs(id) {
+        editandoObsId = editandoObsId === id ? null : id;
+        renderAdmin();
+        if (editandoObsId === id) {
+          setTimeout(() => {
+            const input = document.getElementById(`obs-input-${id}`);
+            if (input) input.focus();
+          }, 50);
+        }
+      }
+
+      function salvarObs(id) {
+        const input = document.getElementById(`obs-input-${id}`);
+        if (!input) return;
+        const textoObs = input.value.trim();
+        const leads = getLeads().map((l) => (l.id === id ? { ...l, obs: textoObs } : l));
+        saveLeads(leads);
+        editandoObsId = null;
         renderAdmin();
       }
 
@@ -791,6 +938,7 @@
       function confirmarExclusao() {
         if (leadParaExcluirId !== null) {
           saveLeads(getLeads().filter((l) => l.id !== leadParaExcluirId));
+          if (editandoObsId === leadParaExcluirId) editandoObsId = null;
           leadParaExcluirId = null;
         }
         document.getElementById("confirmDeleteOverlay").classList.remove("open");
@@ -803,21 +951,29 @@
         return leads.filter((l) => (l.indicacao || "").toLowerCase() === alvo).length;
       }
 
+      function normalizarCorLead(lead) {
+        if (lead.corStatus === "red" || lead.corStatus === "yellow" || lead.corStatus === "green") {
+          return lead.corStatus;
+        }
+        if (lead.status === "finalizados") return "green";
+        if (lead.status === "confirmacao" || lead.status === "andamento") return "yellow";
+        return "red";
+      }
+
       function renderAdmin() {
-        const leads = getLeads();
-        const visitas = parseInt(safeGetStorage(STORAGE_KEYS.VISITAS, "0"), 10);
+        const leads = getLeads().map((l) => ({
+          ...l,
+          corStatus: normalizarCorLead(l)
+        }));
 
-        const grupos = {
-          novos: leads.filter((l) => l.status === "novos"),
-          andamento: leads.filter((l) => l.status === "andamento"),
-          confirmacao: leads.filter((l) => l.status === "confirmacao"),
-          finalizados: leads.filter((l) => l.status === "finalizados")
-        };
+        const redCount = leads.filter((l) => l.corStatus === "red").length;
+        const yellowCount = leads.filter((l) => l.corStatus === "yellow").length;
+        const greenCount = leads.filter((l) => l.corStatus === "green").length;
 
-        document.getElementById("cnt-novos").textContent = String(grupos.novos.length);
-        document.getElementById("cnt-andamento").textContent = String(grupos.andamento.length);
-        document.getElementById("cnt-confirmacao").textContent = String(grupos.confirmacao.length);
-        document.getElementById("cnt-finalizados").textContent = String(grupos.finalizados.length);
+        document.getElementById("cnt-todos").textContent = String(leads.length);
+        document.getElementById("cnt-red").textContent = String(redCount);
+        document.getElementById("cnt-yellow").textContent = String(yellowCount);
+        document.getElementById("cnt-green").textContent = String(greenCount);
 
         document.querySelectorAll(".tab-btn").forEach((b) => {
           b.classList.toggle("active", b.dataset.tab === abaAtual);
@@ -826,37 +982,12 @@
         const container = document.getElementById("tabContent");
         container.innerHTML = "";
 
-        if (abaAtual === "resumo") {
-          const totalVendido = grupos.finalizados.reduce((acc, l) => acc + (Number(l.valor) || 0), 0);
-          container.innerHTML = `
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
-              <div class="stat-card">
-                <div class="text-xs mb-1" style="color:var(--muted);">Visitas no Catálogo</div>
-                <div class="text-2xl font-extrabold" style="color:var(--accent);">${visitas}</div>
-              </div>
-              <div class="stat-card">
-                <div class="text-xs mb-1" style="color:var(--muted);">Total de Pedidos</div>
-                <div class="text-2xl font-extrabold" style="color:var(--accent);">${leads.length}</div>
-              </div>
-              <div class="stat-card">
-                <div class="text-xs mb-1" style="color:var(--muted);">Pedidos Finalizados</div>
-                <div class="text-2xl font-extrabold" style="color:var(--accent);">${grupos.finalizados.length}</div>
-              </div>
-              <div class="stat-card">
-                <div class="text-xs mb-1" style="color:var(--muted);">Faturamento</div>
-                <div class="text-2xl font-extrabold" style="color:var(--gold);">R$ ${totalVendido.toFixed(2).replace(".", ",")}</div>
-              </div>
-            </div>
-            <div class="text-xs leading-relaxed" style="color:var(--muted);">
-              Regra de indicação: a cada <strong class="text-slate-100">3 pessoas</strong> que informarem o nick de um cliente, esse cliente ganha <strong class="text-slate-100">25 Robux</strong>.
-            </div>
-          `;
-          return;
-        }
+        const lista = abaAtual === "todos"
+          ? leads
+          : leads.filter((l) => l.corStatus === abaAtual);
 
-        const lista = grupos[abaAtual] || [];
         if (lista.length === 0) {
-          container.innerHTML = `<div class="text-center text-sm py-6" style="color:var(--muted);">Nenhum cliente nesta aba no momento.</div>`;
+          container.innerHTML = `<div class="text-center text-sm py-6" style="color:var(--muted);">Nenhum pedido por aqui ainda.</div>`;
           return;
         }
 
@@ -870,14 +1001,17 @@
           const card = document.createElement("div");
           card.className = "lead-card";
 
+          const topRow = document.createElement("div");
+          topRow.className = "flex flex-wrap justify-between items-start gap-3";
+
           const info = document.createElement("div");
-          info.className = "space-y-1";
+          info.className = "space-y-1 flex-1 min-w-[220px]";
           info.innerHTML = `
             <strong class="text-sm sm:text-base block">${escapeHtml(l.nomeCompleto)} — Nick: ${escapeHtml(l.nick)} (${escapeHtml(l.pacote)} • ${escapeHtml(l.preco)})</strong>
             <span class="text-xs block" style="color:var(--muted);">Celular: ${escapeHtml(l.whatsapp || "Não informado")} • Data: ${escapeHtml(l.data)}</span>
             <span class="text-xs block" style="color:var(--muted);">
-              Indicações recebidas pelo nick: <strong class="text-slate-100">${qtdIndicacoes}</strong>
-              (Bônus acumulado: <strong style="color:var(--gold);">${bonusRobux} Robux</strong>)
+              Indicações pelo nick: <strong class="text-slate-100">${qtdIndicacoes}</strong>
+              (Bônus: <strong style="color:var(--gold);">${bonusRobux} Robux</strong>)
               ${l.indicacao ? ` • Veio por: <strong class="text-slate-100">${escapeHtml(l.indicacao)}</strong>` : ""}
             </span>
           `;
@@ -885,43 +1019,96 @@
           const actions = document.createElement("div");
           actions.className = "flex flex-wrap items-center gap-1.5";
 
+          const btnRed = document.createElement("button");
+          btnRed.className = `status-btn status-red ${l.corStatus === "red" ? "active" : ""}`;
+          btnRed.textContent = "Vermelho";
+          btnRed.title = "Aguardando pagamento";
+          btnRed.addEventListener("click", () => definirCorStatus(l.id, "red"));
+
+          const btnYellow = document.createElement("button");
+          btnYellow.className = `status-btn status-yellow ${l.corStatus === "yellow" ? "active" : ""}`;
+          btnYellow.textContent = "Amarelo";
+          btnYellow.title = "Aguardando confirmar recebimento dos Robux";
+          btnYellow.addEventListener("click", () => definirCorStatus(l.id, "yellow"));
+
+          const btnGreen = document.createElement("button");
+          btnGreen.className = `status-btn status-green ${l.corStatus === "green" ? "active" : ""}`;
+          btnGreen.textContent = "Verde";
+          btnGreen.title = "Finalizado";
+          btnGreen.addEventListener("click", () => definirCorStatus(l.id, "green"));
+
           const waBtn = document.createElement("a");
           waBtn.className = "btn-wa";
           waBtn.href = waLink;
           waBtn.target = "_blank";
           waBtn.rel = "noopener noreferrer";
           waBtn.textContent = "WhatsApp";
-          actions.appendChild(waBtn);
-
-          if (abaAtual === "novos") {
-            const moveBtn = document.createElement("button");
-            moveBtn.className = "btn-sec";
-            moveBtn.textContent = "→ Andamento (Pix)";
-            moveBtn.addEventListener("click", () => moverLead(l.id, "andamento"));
-            actions.appendChild(moveBtn);
-          } else if (abaAtual === "andamento") {
-            const moveBtn = document.createElement("button");
-            moveBtn.className = "btn-sec";
-            moveBtn.textContent = "→ Aguard. Confirmação";
-            moveBtn.addEventListener("click", () => moverLead(l.id, "confirmacao"));
-            actions.appendChild(moveBtn);
-          } else if (abaAtual === "confirmacao") {
-            const moveBtn = document.createElement("button");
-            moveBtn.className = "btn-sec";
-            moveBtn.textContent = "→ Finalizar";
-            moveBtn.addEventListener("click", () => moverLead(l.id, "finalizados"));
-            actions.appendChild(moveBtn);
-          }
 
           const delBtn = document.createElement("button");
           delBtn.className = "btn-del";
-          delBtn.textContent = "✕";
-          delBtn.title = "Excluir pedido";
+          delBtn.textContent = "Apagar";
           delBtn.addEventListener("click", () => pedirConfirmacaoExclusao(l.id));
+
+          actions.appendChild(btnRed);
+          actions.appendChild(btnYellow);
+          actions.appendChild(btnGreen);
+          actions.appendChild(waBtn);
           actions.appendChild(delBtn);
 
-          card.appendChild(info);
-          card.appendChild(actions);
+          topRow.appendChild(info);
+          topRow.appendChild(actions);
+
+          // Área inferior de OBS com botão lápis ✏️
+          const obsSection = document.createElement("div");
+          obsSection.className = "obs-box";
+
+          const obsHeader = document.createElement("div");
+          obsHeader.className = "flex items-center justify-between gap-2";
+
+          const obsDisplay = document.createElement("div");
+          obsDisplay.className = "text-xs leading-relaxed";
+          if (l.obs) {
+            obsDisplay.innerHTML = `<strong style="color:var(--gold);">OBS:</strong> <span class="text-slate-100">${escapeHtml(l.obs)}</span>`;
+          } else {
+            obsDisplay.innerHTML = `<span style="color:var(--muted);">OBS: sem observações (clique no lápis para anotar motivo, erro, desistência ou pagamento pendente)</span>`;
+          }
+
+          const pencilBtn = document.createElement("button");
+          pencilBtn.className = "btn-sec !px-2.5 !py-1 text-xs shrink-0";
+          pencilBtn.textContent = "✏️";
+          pencilBtn.title = "Editar OBS";
+          pencilBtn.addEventListener("click", () => alternarEditorObs(l.id));
+
+          obsHeader.appendChild(obsDisplay);
+          obsHeader.appendChild(pencilBtn);
+          obsSection.appendChild(obsHeader);
+
+          if (editandoObsId === l.id) {
+            const editorWrap = document.createElement("div");
+            editorWrap.className = "mt-2.5 flex flex-col sm:flex-row gap-2";
+
+            const obsInput = document.createElement("input");
+            obsInput.type = "text";
+            obsInput.id = `obs-input-${l.id}`;
+            obsInput.className = "form-input !mb-0 flex-1";
+            obsInput.value = l.obs || "";
+            obsInput.placeholder = "Ex: aguardando o pai pagar / desistiu / nick com espaço...";
+            obsInput.addEventListener("keydown", (e) => {
+              if (e.key === "Enter") salvarObs(l.id);
+            });
+
+            const saveObsBtn = document.createElement("button");
+            saveObsBtn.className = "btn-sec !px-3 !py-2 shrink-0";
+            saveObsBtn.textContent = "Salvar OBS";
+            saveObsBtn.addEventListener("click", () => salvarObs(l.id));
+
+            editorWrap.appendChild(obsInput);
+            editorWrap.appendChild(saveObsBtn);
+            obsSection.appendChild(editorWrap);
+          }
+
+          card.appendChild(topRow);
+          card.appendChild(obsSection);
           container.appendChild(card);
         });
       }
@@ -954,7 +1141,6 @@
       });
 
       function init() {
-        registrarVisita();
         renderCatalogo();
         if (window.location.hash === "#admin") {
           abrirAcessoAdmin();
